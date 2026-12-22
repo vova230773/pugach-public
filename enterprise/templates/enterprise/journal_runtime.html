@@ -1,0 +1,101 @@
+{% extends "base2.html" %}
+{% load runtime_extras %}
+
+{% block title %}{{ journal.synonym|default:journal.identifier }}{% endblock title %}
+
+{% block content %}
+<main class="container-fluid py-3">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h1 class="h5 mb-1">{{ journal.synonym|default:journal.identifier }}</h1>
+            <div class="text-muted small">Універсальний журнал документів</div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if creatable_document_types|length == 1 %}
+                {% for document_type in creatable_document_types %}
+                    <a class="btn btn-primary btn-sm" href="{% url 'enterprise:document_instance_create' document_type.identifier %}">Створити</a>
+                {% endfor %}
+            {% elif creatable_document_types %}
+                <select class="form-select form-select-sm" onchange="if (this.value) window.location.href = this.value;">
+                    <option value="">Створити...</option>
+                    {% for document_type in creatable_document_types %}
+                        <option value="{% url 'enterprise:document_instance_create' document_type.identifier %}">{{ document_type.synonym|default:document_type.identifier }}</option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'enterprise:journals_index' %}">Журнали</a>
+        </div>
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label class="form-label mb-1">З</label>
+            <input class="form-control form-control-sm" type="date" name="date_from" value="{{ filters.date_from }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label mb-1">По</label>
+            <input class="form-control form-control-sm" type="date" name="date_to" value="{{ filters.date_to }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label mb-1">Період</label>
+            <select class="form-select form-select-sm" name="period">
+                <option value="">Довільний</option>
+                <option value="today"{% if filters.period == "today" %} selected{% endif %}>Сьогодні</option>
+                <option value="month"{% if filters.period == "month" %} selected{% endif %}>Поточний місяць</option>
+                <option value="quarter"{% if filters.period == "quarter" %} selected{% endif %}>Поточний квартал</option>
+                <option value="year"{% if filters.period == "year" %} selected{% endif %}>Поточний рік</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label mb-1">Тип документа</label>
+            <select class="form-select form-select-sm" name="document_type">
+                <option value="">Усі</option>
+                {% for document_type in document_types %}
+                    <option value="{{ document_type.identifier }}"{% if filters.document_type == document_type.identifier %} selected{% endif %}>{{ document_type.synonym|default:document_type.identifier }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col">
+            <label class="form-label mb-1">Пошук</label>
+            <input class="form-control form-control-sm" name="q" value="{{ filters.q }}" placeholder="Номер або тип документа">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary btn-sm" type="submit">Застосувати</button>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'enterprise:journal_runtime' journal.identifier %}">Очистити</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    {% for column in columns %}
+                        <th style="width: {{ column.width }}px">{{ column.title }}</th>
+                    {% endfor %}
+                    <th style="width: 90px">Дія</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr ondblclick="window.location.href='{{ row.edit_url }}'">
+                        {% for column in columns %}
+                            <td>{{ row.values|get_item:column.identifier }}</td>
+                        {% endfor %}
+                        <td><a class="btn btn-outline-primary btn-sm" href="{{ row.edit_url }}">Відкрити</a></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ columns|length|add:1 }}">Документів у журналі не знайдено.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav>
+            <span class="small">Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+        </nav>
+    {% endif %}
+</main>
+{% endblock content %}

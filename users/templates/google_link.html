@@ -1,0 +1,10 @@
+{% extends "base2.html" %}
+{% block content %}<div class="container py-5" style="max-width: 560px">
+<h1>Прив’язати Google</h1>
+<p>Підтвердіть пароль вашого акаунта, а потім виберіть Google-акаунт із тією самою email-адресою. Після прив’язування можна буде входити через Google.</p>
+{% for message in messages %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+<form method="post">{% csrf_token %}
+<label for="link-password" class="form-label">Поточний пароль</label>
+<input type="password" name="password" id="link-password" class="form-control mb-3" autocomplete="current-password" required>
+<button class="btn btn-primary" type="submit">Підтвердити та вибрати Google-акаунт</button>
+</form></div>{% endblock %}

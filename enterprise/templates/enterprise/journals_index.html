@@ -1,0 +1,24 @@
+{% extends "base2.html" %}
+
+{% block title %}Журнали{% endblock title %}
+
+{% block content %}
+<main class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h1 class="h4 mb-1">Журнали</h1>
+            <p class="text-muted mb-0">Підприємство - {{ request.user }} - {{ selected_base.display_name }}</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="{% url 'enterprise:accounting_workspace' %}">До робочого столу</a>
+    </div>
+    <div class="list-group">
+        {% for journal in journals %}
+            <a class="list-group-item list-group-item-action" href="{% url 'enterprise:journal_runtime' journal.identifier %}">
+                {{ journal.synonym|default:journal.identifier }}
+            </a>
+        {% empty %}
+            <div class="border bg-light p-3">Журнали ще не налаштовані в конфігураторі.</div>
+        {% endfor %}
+    </div>
+</main>
+{% endblock content %}

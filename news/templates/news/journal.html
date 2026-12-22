@@ -1,0 +1,1517 @@
+{% extends "base2.html" %}
+
+{% block title %}{% if is_presentation %}Pugach-Презентації{% else %}Pugach-Журнал{% endif %}{% endblock title %}
+
+{% block css %}
+<style>
+    .news-source-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 260px;
+        padding: 6px 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+    .news-source-link:hover {
+        border-color: #0d6efd;
+        background: #f8fbff;
+    }
+
+    .news-source-icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        object-fit: contain;
+    }
+
+    .news-source-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .news-sort-link {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .news-sort-link:hover,
+    .news-sort-link:focus {
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    .news-journal-row {
+        cursor: pointer;
+    }
+    .news-order-buttons {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 0;
+    }
+
+    .news-select-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .news-row-checkbox.form-check-input {
+        appearance: none;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        margin: 0;
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .news-row-checkbox.form-check-input:checked {
+        background: #000;
+        box-shadow: inset 0 0 0 8px #fff;
+        border-color: #000;
+    }
+
+    .news-row-checkbox.form-check-input:focus-visible {
+        outline: 2px solid #000;
+        outline-offset: 3px;
+        box-shadow: none;
+    }
+
+    .news-row-checkbox.form-check-input:checked:focus-visible {
+        box-shadow: inset 0 0 0 8px #fff;
+    }
+
+    .news-order-buttons .btn {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .news-select-cell {
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .news-journal-row:focus {
+        outline: 2px solid #0d6efd;
+        outline-offset: -2px;
+    }
+
+    .news-journal-row.is-dragging {
+        opacity: 0.45;
+    }
+
+    .news-journal-row.is-drag-over-before > td {
+        border-top: 3px solid #0d6efd;
+    }
+
+    .news-journal-row.is-drag-over-after > td {
+        border-bottom: 3px solid #0d6efd;
+    }
+
+    .news-drag-placeholder > td {
+        padding: 14px;
+        border: 2px dashed #9ec5fe;
+        background: #eef6ff;
+        color: #0d6efd;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .news-journal-row--outside-report > td {
+        background-color: #fff3cd;
+        color: #212529;
+    }
+
+    .news-journal-row--outside-report:hover > td {
+        background-color: #ffe8a1;
+    }
+
+    .news-bulk-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .news-bulk-actions-menu {
+        display: none;
+    }
+
+    .news-order-hint {
+        margin: -4px 0 10px;
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+
+    .news-ai-counter {
+        background: #eef6ff;
+        border: 1px solid #9ec5fe;
+        border-radius: 8px;
+        color: #084298;
+        font-weight: 700;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+    }
+
+    .news-ai-counter[hidden] {
+        display: none;
+    }
+
+    .news-browser-text-transfer {
+        margin: 0 0 12px;
+        padding: 12px 14px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .news-browser-text-transfer textarea {
+        min-height: 76px;
+        font-family: monospace;
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .news-bulk-actions {
+            align-items: stretch;
+        }
+
+        .news-bulk-actions-label,
+        .news-bulk-actions-inline {
+            display: none;
+        }
+
+        .news-bulk-actions-menu {
+            display: block;
+            flex: 1 1 100%;
+        }
+
+        .news-bulk-actions-menu .dropdown-toggle {
+            width: 100%;
+        }
+
+        .news-bulk-actions-menu .dropdown-menu {
+            width: 100%;
+        }
+
+        .news-bulk-actions-menu .dropdown-item {
+            white-space: normal;
+        }
+    }
+
+    .news-select-cell {
+        width: 96px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .news-output-cell {
+        min-width: 230px;
+        width: 230px;
+    }
+
+    .news-output-stack {
+        display: grid;
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .news-output-level {
+        align-items: center;
+        display: grid;
+        gap: 4px;
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+
+    .news-output-label {
+        color: #6c757d;
+        font-size: 0.75rem;
+        line-height: 1.1;
+    }
+
+    .news-output-cycle {
+        min-height: 32px;
+        min-width: 100%;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .news-output-stack .news-source-link {
+        justify-content: flex-start;
+        max-width: 100%;
+        min-height: 32px;
+        padding: 4px 8px;
+        width: 100%;
+    }
+
+    .news-output-cycle[data-current-value="short"] {
+        background: #198754;
+        border-color: #198754;
+        color: #fff;
+    }
+
+    .news-output-cycle[data-current-value="wide_1"] {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: #fff;
+    }
+
+    .news-output-cycle[data-current-value="wide_2"] {
+        background: #6f42c1;
+        border-color: #6f42c1;
+        color: #fff;
+    }
+
+    .news-output-cycle[data-current-value="conclusion"] {
+        background: #b42318;
+        border-color: #b42318;
+        color: #fff;
+    }
+
+    .news-paragraph-summary-cell {
+        line-height: 1.35;
+        max-height: 13.5em;
+        overflow: hidden;
+    }
+
+    .news-country-subline {
+        margin-top: 6px;
+        color: #6c757d;
+        font-size: 0.82rem;
+        line-height: 1.2;
+    }
+
+    .news-meta-cell {
+        min-width: 190px;
+        white-space: nowrap;
+    }
+
+    .news-meta-line {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        line-height: 1.2;
+    }
+
+    .news-meta-line + .news-meta-line {
+        margin-top: 6px;
+    }
+
+    .news-meta-label {
+        color: #6c757d;
+        font-size: 0.75rem;
+    }
+
+    .news-lock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        color: #856404;
+        font-size: 12px;
+    }
+
+    .news-journal-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: end;
+        margin-top: 14px;
+        margin-bottom: 14px;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .news-journal-search {
+        flex: 1 1 320px;
+    }
+
+    .news-duplicate-check {
+        align-items: end;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin-bottom: 14px;
+    }
+
+    .news-duplicate-check textarea {
+        min-height: 112px;
+        resize: vertical;
+    }
+
+    .news-duplicate-summary {
+        color: #b02a37;
+        margin-top: 8px;
+        white-space: pre-wrap;
+    }
+
+    .news-duplicate-summary:empty {
+        display: none;
+    }
+
+    .news-duplicate-summary-list {
+        margin: 6px 0 0;
+        padding-left: 20px;
+    }
+
+    @media (max-width: 767.98px) {
+        .news-duplicate-check {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .news-attachment-link {
+        display: inline-flex;
+        margin-left: 6px;
+        color: #535344;
+        text-decoration: none;
+        vertical-align: middle;
+    }
+
+    .news-attachment-link:hover {
+        color: #0d6efd;
+    }
+
+    .news-rating-cell {
+        min-width: 120px;
+        white-space: nowrap;
+    }
+
+    .news-rating-value {
+        display: inline-block;
+        min-width: 38px;
+        font-weight: 600;
+    }
+
+    .news-rating-header {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .news-row-actions {
+        align-items: center;
+        display: inline-flex;
+        gap: 6px;
+        justify-content: flex-end;
+        white-space: nowrap;
+    }
+
+    .news-delete-button {
+        align-items: center;
+        display: inline-flex;
+        height: 31px;
+        justify-content: center;
+        padding: 0;
+        width: 31px;
+    }
+    .news-delete-controls {
+        margin-top: 8px;
+    }
+    .news-delete-confirmation {
+        border: 1px solid #e7b8bd;
+        border-radius: 6px;
+        background: #fff6f6;
+        margin-top: 6px;
+        padding: 8px;
+        white-space: normal;
+    }
+    .news-delete-confirmation[hidden] {
+        display: none !important;
+    }
+    .news-delete-confirmation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+    }
+    .presentation-news-page {background:#f3efe5; border-top:5px solid #0d6efd; min-height:80vh;}
+    .presentation-news-banner {padding:22px 26px; margin-bottom:20px; background:#eef6ff; border:1px solid #9ec5fe; border-radius:12px;}
+    .presentation-news-banner > span {color:#084298; font-weight:700; letter-spacing:.12em; font-size:12px;}
+    .presentation-news-banner h1 {font-size:28px; margin:8px 0; color:#212529;}
+    @media (max-width:767.98px) {.presentation-news-page .news-bulk-actions-inline {display:none!important;}}
+    .presentation-news-page table {min-width:100%;}
+    .presentation-news-page .table-dark {--bs-table-bg:#503474;}
+    .presentation-news-page .news-bulk-actions {padding:14px; border:1px solid #dee2e6; background:#fff; border-radius:10px;}
+</style>
+{% endblock css %}
+
+{% block content %}
+<div class="container-fluid py-4{% if is_presentation %} presentation-news-page{% endif %}">
+    {% if is_presentation %}<div class="presentation-news-banner"><span>ПРЕЗЕНТАЦІЇ</span><h1>Журнал презентацій</h1><p>Незалежна добірка новин для слайдів. Позначте записи й натисніть «Презентація».</p><a class="btn btn-outline-dark" href="{% url 'news:journal' %}">← Основний журнал</a></div>{% endif %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url journal_routes.bulk_action %}" id="news-bulk-form">
+        {% csrf_token %}
+        <input type="hidden" name="browser_article_texts" id="news-browser-article-texts" value="{}">
+        <input type="hidden" name="q" value="{{ search_query }}">
+        <input type="hidden" name="created_date" value="{{ created_date }}">
+        <div class="news-bulk-actions">
+            <a href="{% url journal_routes.article_create %}" class="btn btn-sm btn-primary">Створити новину</a>
+            <a href="{% url 'news:rss_journal' %}" class="btn btn-sm btn-outline-primary">RSS-новини</a>
+            <a href="{% url 'news:telegram_journal' %}" class="btn btn-sm btn-outline-primary">Telegram-новини</a>
+            {% if not is_presentation %}<a href="{% url 'news:presentation_journal' %}" class="btn btn-sm btn-outline-primary">Журнал презентацій →</a>
+            <button type="submit" name="action" value="copy_to_presentations" class="btn btn-sm btn-outline-primary">Копіювати вибрані до презентацій</button>{% endif %}
+            <span class="text-muted me-1 news-bulk-actions-label">Дії з позначеними:</span>
+            <div class="news-bulk-actions-inline d-flex flex-wrap gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        Блокування / видалення
+                    </button>
+                    <div class="dropdown-menu">
+                        <button type="submit" name="action" value="lock" class="dropdown-item">
+                            🔒 Заблокувати
+                        </button>
+                        <button type="submit" name="action" value="unlock" class="dropdown-item">
+                            🔓 Розблокувати
+                        </button>
+                        <button type="submit" name="action" value="ai_process" class="dropdown-item">
+                            Обробити ШІ
+                        </button>
+                        <button type="submit" name="action" value="move_to_current_time" class="dropdown-item">
+                            Перенести на дату й час
+                        </button>
+                        <button type="submit" name="action" value="delete" class="dropdown-item text-danger">
+                            🗑 Видалити
+                        </button>
+                    </div>
+                </div>
+                {% if not is_presentation %}<button type="submit"
+                        formaction="{% url 'news:journal_export_word' %}"
+                        class="btn btn-sm btn-outline-dark">
+                    📄 Вивести Word
+                </button>{% endif %}
+                {% if not is_presentation %}<button type="submit"
+                        formaction="{% url 'news:journal_export_pdf' %}"
+                        class="btn btn-sm btn-outline-dark">
+                    📄 Вивести PDF
+                </button>{% endif %}
+                {% if not is_presentation %}<button type="submit"
+                        formaction="{% url 'news:selected_short_descriptions_word' %}"
+                        class="btn btn-sm btn-outline-dark">
+                    📄 Word: короткі описи
+                </button>{% endif %}
+                <button type="submit"
+                        formaction="{% if is_presentation %}{% url 'news:presentation_export' %}{% else %}{% url 'news:selected_short_descriptions_presentation' %}{% endif %}"
+                        class="btn btn-sm btn-outline-dark">
+                    📊 Презентація
+                </button>
+            </div>
+            <div class="dropdown news-bulk-actions-menu">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    Дії з позначеними
+                </button>
+                <div class="dropdown-menu">
+                    <button type="submit" name="action" value="lock" class="dropdown-item">
+                        🔒 Заблокувати
+                    </button>
+                    <button type="submit" name="action" value="unlock" class="dropdown-item">
+                        🔓 Розблокувати
+                    </button>
+                    <button type="submit" name="action" value="ai_process" class="dropdown-item">
+                        Обробити ШІ
+                    </button>
+                    <button type="submit" name="action" value="move_to_current_time" class="dropdown-item">
+                        Перенести на дату й час
+                    </button>
+                    <button type="submit" name="action" value="delete" class="dropdown-item text-danger">
+                        🗑 Видалити
+                    </button>
+                    {% if not is_presentation %}<button type="submit"
+                            formaction="{% url 'news:journal_export_word' %}"
+                            class="dropdown-item">
+                        📄 Вивести Word
+                    </button>{% endif %}
+                    {% if not is_presentation %}<button type="submit"
+                            formaction="{% url 'news:journal_export_pdf' %}"
+                            class="dropdown-item">
+                        📄 Вивести PDF
+                    </button>{% endif %}
+                    {% if not is_presentation %}<button type="submit"
+                            formaction="{% url 'news:selected_short_descriptions_word' %}"
+                            class="dropdown-item">
+                        📄 Word: короткі описи
+                    </button>{% endif %}
+                    <button type="submit"
+                            formaction="{% if is_presentation %}{% url 'news:presentation_export' %}{% else %}{% url 'news:selected_short_descriptions_presentation' %}{% endif %}"
+                            class="dropdown-item">
+                        📊 Презентація
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="news-ai-counter" id="news-ai-counter" role="status" aria-live="polite" hidden>
+            Обробка ШІ: <span id="news-ai-counter-value">0 з 0</span>
+        </div>
+
+        <div class="news-order-hint">
+            Порядок новин можна змінити кнопками ↑ ↓ або перетягуванням рядка мишкою.
+        </div>
+
+        <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle"
+               data-resizable-columns
+               data-resizable-hint="false">
+            <thead class="table-dark">
+                <tr>
+                    <th class="news-select-cell">
+                        <input type="checkbox" class="form-check-input" id="select-all-news" aria-label="Позначити всі новини">
+                    </th>
+                    {% if not is_presentation %}<th class="news-output-cell">
+                        <a class="news-sort-link"
+                           href="{% url journal_routes.journal %}?{{ wide_sort_query }}"
+                           title="Сортувати за позначкою Коротке / широке">
+                            Коротке / широке{% if selected_sort == "wide" %} ↓{% endif %}
+                        </a>
+                    </th>{% endif %}
+                    <th>Заголовок</th>
+                    <th>Короткий опис в абзаці</th>
+                    {% if not is_presentation %}<th>
+                        <a class="news-sort-link"
+                           href="{% url journal_routes.journal %}?{{ short_sort_query }}"
+                           title="Сортувати за коротким описом і країною">
+                            Короткий опис{% if selected_sort == "short" %} ↓{% endif %}
+                        </a>
+                    </th>{% endif %}
+                    <th>Створено / редаговано</th>
+                    <th>
+                        <div class="news-rating-header">
+                            <span>Рейтинг</span>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-light"
+                                    id="news-rate-visible-button">
+                                Оцінити всі
+                            </button>
+                        </div>
+                    </th>
+                    <th>Час події</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in articles %}
+                    <tr class="news-journal-row{% if article.is_outside_current_report_period %} news-journal-row--outside-report{% endif %}"
+                        data-edit-url="{% url journal_routes.article_edit article.pk %}"
+                        data-article-id="{{ article.pk }}"
+                        data-original-url="{{ article.original_url }}"
+                        data-move-url="{% url journal_routes.move_article article.pk %}"
+                        draggable="true"
+                        tabindex="0"
+                        role="link"
+                        aria-label="Редагувати: {{ article.title }}">
+                        <td class="news-select-cell">
+                            <div class="news-select-controls">
+                            <input type="checkbox"
+                                   class="form-check-input news-row-checkbox"
+                                   name="selected_articles"
+                                   value="{{ article.pk }}"
+                                   aria-label="Позначити: {{ article.title }}">
+                            <div class="news-order-buttons" aria-label="Змінити порядок новини">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary news-move-button"
+                                        data-move-url="{% url journal_routes.move_article article.pk %}"
+                                        data-direction="up"
+                                        title="Перемістити вгору"
+                                        aria-label="Перемістити новину вгору">↑</button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary news-move-button"
+                                        data-move-url="{% url journal_routes.move_article article.pk %}"
+                                        data-direction="down"
+                                        title="Перемістити вниз"
+                                        aria-label="Перемістити новину вниз">↓</button>
+                            </div>
+                            </div>
+                        </td>
+                        {% if not is_presentation %}<td class="news-output-cell">
+                            <div class="news-output-stack">
+                                <div class="news-output-level">
+                                    <span class="news-output-label">Коротке</span>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary news-output-cycle"
+                                            name="short_output_{{ article.pk }}"
+                                            data-update-url="{% url 'news:update_short_output' article.pk %}"
+                                            data-field-name="short_output"
+                                            data-values="exclude|short"
+                                            data-labels="не включати|включити в коротке"
+                                            data-current-value="{{ article.short_output }}"
+                                            aria-label="Коротке для новини">
+                                        {{ article.get_short_output_display }}
+                                    </button>
+                                </div>
+                                <div class="news-output-level">
+                                    <span class="news-output-label">Широке</span>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary news-output-cycle"
+                                            name="wide_output_{{ article.pk }}"
+                                            data-update-url="{% url 'news:update_wide_output' article.pk %}"
+                                            data-field-name="wide_output"
+                                            data-values="exclude|wide_1|wide_2|conclusion"
+                                            data-labels="не включати|включити в широке 1|включити в широке 2|це висновок"
+                                            data-current-value="{{ article.wide_output }}"
+                                            aria-label="Широке для новини">
+                                        {{ article.get_wide_output_display }}
+                                    </button>
+                                </div>
+                                <div class="news-output-level">
+                                    <span class="news-output-label">Оригінал</span>
+                                    {% if article.original_url %}
+                                        <a class="news-source-link"
+                                           href="{{ article.original_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           title="{{ article.original_url }}">
+                                            {% if article.original_site_icon %}
+                                                <img class="news-source-icon"
+                                                     src="{{ article.original_site_icon }}"
+                                                     alt=""
+                                                     loading="lazy"
+                                                     onerror="this.style.display='none'">
+                                            {% endif %}
+                                            <span class="news-source-name">{{ article.original_site_name }}</span>
+                                        </a>
+                                    {% else %}
+                                        <span class="text-secondary small">-</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>{% endif %}
+                        <td class="fw-semibold">
+                            {{ article.title|linebreaksbr }}
+                            {% if is_presentation %}<div><a class="news-source-link small" href="{{ article.original_url }}" target="_blank" rel="noopener">{{ article.original_site_name }} ↗</a></div>{% endif %}
+                            {% if article.source_photo %}
+                                <a href="{{ article.source_photo.url }}" target="_blank" rel="noopener" aria-label="Відкрити фото новини">
+                                    <img src="{{ article.source_photo.url }}" alt="Фото новини" loading="lazy" style="display:block;max-width:160px;max-height:100px;object-fit:contain;margin-top:6px">
+                                </a>
+                            {% endif %}
+                            {% if article.attachment %}
+                                <a href="{{ article.attachment.url }}"
+                                   class="news-attachment-link"
+                                   target="_blank"
+                                   rel="noopener"
+                                   title="Відкрити приєднаний файл"
+                                   aria-label="Відкрити приєднаний файл">
+                                    📎
+                                </a>
+                            {% endif %}
+                            {% if article.is_editing_locked %}
+                                <div class="news-lock-badge" title="Редагування заблоковано">
+                                    🔒 Заблоковано
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td><div class="news-paragraph-summary-cell">{{ article.paragraph_summary|linebreaksbr }}</div></td>
+                        {% if not is_presentation %}<td>
+                            {{ article.sentence_summary }}
+                            <div class="news-country-subline">
+                                Країна: {{ article.country|default:"-" }}
+                            </div>
+                        </td>{% endif %}
+                        <td class="news-meta-cell">
+                            <div class="news-meta-line">
+                                <span class="news-meta-label">Створив</span>
+                                <span>{{ article.created_by.get_full_name|default:article.created_by.username }}</span>
+                                <span>{{ article.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="news-meta-line">
+                                <span class="news-meta-label">Редагував</span>
+                                <span>{{ article.updated_by.get_full_name|default:article.updated_by.username }}</span>
+                                <span>{{ article.updated_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="news-delete-controls">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger news-delete-button"
+                                        data-delete-url="{% url journal_routes.delete_article article.pk %}"
+                                        data-article-id="{{ article.pk }}"
+                                        aria-controls="news-delete-confirm-{{ article.pk }}"
+                                        aria-expanded="false"
+                                        title="Видалити новину"
+                                        aria-label="Видалити новину">
+                                    🗑️
+                                </button>
+                                <div class="news-delete-confirmation"
+                                     id="news-delete-confirm-{{ article.pk }}"
+                                     role="group"
+                                     aria-label="Підтвердження видалення новини"
+                                     hidden>
+                                    <span>Видалити новину?</span>
+                                    <div class="news-delete-confirmation-actions">
+                                        <button type="button" class="btn btn-sm btn-danger" data-confirm-news-delete>Видалити</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-cancel-news-delete>Скасувати</button>
+                                    </div>
+                                    <div class="small text-danger mt-2" data-news-delete-error role="alert" hidden></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="news-rating-cell" data-rate-url="{% url journal_routes.rate_article article.pk %}">
+                            <span class="news-rating-value" data-rating-value="{{ article.pk }}">
+                                {% if article.rating %}{{ article.rating }}/10{% else %}—{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ article.event_time|default:"—" }}</td>
+                        <td>
+                            <div class="news-row-actions">
+                                <a href="{% url journal_routes.article_edit article.pk %}" class="btn btn-sm btn-outline-primary">
+                                    {% if article.is_editing_locked %}Переглянути{% else %}Редагувати{% endif %}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if is_presentation %}7{% else %}9{% endif %}" class="text-center py-4" data-empty-news-row>Новин ще немає.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </form>
+
+    <form method="get" class="news-journal-filters">
+        {% if selected_sort %}
+            <input type="hidden" name="sort" value="{{ selected_sort }}">
+        {% endif %}
+        <div class="news-journal-search">
+            <label for="news-journal-search" class="form-label">Пошук</label>
+            <input type="search"
+                   class="form-control"
+                   id="news-journal-search"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="Заголовок, опис, посилання або автор…">
+        </div>
+        <div>
+            <label for="news-created-date" class="form-label">Дата введення</label>
+            <input type="date"
+                   class="form-control"
+                   id="news-created-date"
+                   name="created_date"
+                   value="{{ created_date }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Застосувати</button>
+        {% if search_query or created_date %}
+            <a href="{% url journal_routes.journal %}" class="btn btn-outline-secondary">Очистити</a>
+        {% endif %}
+    </form>
+
+    <div class="news-duplicate-check">
+        <div>
+            <label for="news-duplicate-comparison-text" class="form-label">Список новин для порівняння</label>
+            <textarea class="form-control"
+                      id="news-duplicate-comparison-text"
+                      maxlength="30000"
+                      placeholder="Вставте заголовки або тексти новин"></textarea>
+            <div class="news-duplicate-summary"
+                 id="news-duplicate-comparison-summary"
+                 role="status"
+                 aria-live="polite"></div>
+        </div>
+        <button type="button" class="btn btn-outline-primary" id="news-duplicate-comparison-button">
+            Знайти повтори
+        </button>
+    </div>
+
+
+    <section class="news-browser-text-transfer" aria-labelledby="news-browser-text-title">
+        <div class="fw-semibold mb-1" id="news-browser-text-title">Передати текст зі сторінки новини</div>
+        <p class="small text-muted mb-2">
+            Перетягніть закладку до панелі закладок. На сторінці новини натисніть її, поверніться сюди
+            та імпортуйте текст із буфера. Імпортований текст буде використано під час групової обробки ШІ.
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <a href="#"
+               id="news-article-bookmarklet"
+               class="btn btn-sm btn-outline-primary"
+               draggable="true">Перетягніть у закладки: Передати текст новини</a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="news-import-article-clipboard">
+                Імпортувати з буфера
+            </button>
+            <span class="small text-muted" id="news-article-transfer-status" aria-live="polite"></span>
+        </div>
+        <label class="visually-hidden" for="news-article-transfer-payload">
+            Дані статті з буфера обміну
+        </label>
+        <textarea class="form-control form-control-sm"
+                  id="news-article-transfer-payload"
+                  placeholder="Якщо читання буфера заблоковано, вставте сюди скопійований текст JSON і натисніть Enter для імпорту."
+                  aria-describedby="news-article-transfer-status"></textarea>
+    </section>
+
+    {% if not is_presentation %}
+    <div class="d-flex justify-content-end mt-3">
+        <button type="submit"
+                form="news-bulk-form"
+                formaction="{% url 'news:selected_articles_txt' %}"
+                class="btn btn-outline-primary">
+            Вивантажити відмічені в TXT
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    (() => {
+        const isInteractiveElement = (target) => Boolean(
+            target.closest("a, button, input, textarea, select, .news-delete-controls")
+        );
+        const tableBody = document.querySelector("table[data-resizable-columns] tbody");
+        let didDragRow = false;
+        let draggedRow = null;
+        let dragPlaceholder = null;
+
+        const clearDragMarkers = () => {
+            document.querySelectorAll(".is-drag-over-before, .is-drag-over-after").forEach((row) => {
+                row.classList.remove("is-drag-over-before", "is-drag-over-after");
+            });
+        };
+
+        const visibleRows = () => Array.from(tableBody?.querySelectorAll(".news-journal-row") || []);
+
+        const createDragPlaceholder = () => {
+            const row = document.createElement("tr");
+            row.className = "news-drag-placeholder";
+            row.innerHTML = '<td colspan="{% if is_presentation %}7{% else %}9{% endif %}">Перемістити новину сюди</td>';
+            return row;
+        };
+
+        const removeDragPlaceholder = () => {
+            dragPlaceholder?.remove();
+            dragPlaceholder = null;
+        };
+
+        const saveDraggedOrder = async (row) => {
+            const rows = visibleRows();
+            const position = rows.indexOf(row);
+            if (position < 0) return;
+            const formData = new FormData();
+            formData.append("position", String(position));
+            formData.append("q", document.querySelector("#news-bulk-form input[name='q']")?.value || "");
+            formData.append("created_date", document.querySelector("#news-bulk-form input[name='created_date']")?.value || "");
+            const response = await fetch(row.dataset.moveUrl, {
+                method: "POST",
+                headers: {"X-CSRFToken": csrfToken},
+                body: formData,
+            });
+            let payload = {};
+            try {
+                payload = await response.json();
+            } catch (error) {
+                payload = {};
+            }
+            if (!response.ok || !payload.ok) {
+                throw new Error(payload.error || "Не вдалося зберегти новий порядок новин.");
+            }
+        };
+
+        document.querySelectorAll(".news-journal-row").forEach((row) => {
+            row.addEventListener("click", (event) => {
+                if (didDragRow) {
+                    event.preventDefault();
+                    didDragRow = false;
+                    return;
+                }
+                if (isInteractiveElement(event.target)) return;
+                window.location.href = row.dataset.editUrl;
+            });
+
+            row.addEventListener("keydown", (event) => {
+                if (event.key !== "Enter" || isInteractiveElement(event.target)) return;
+                window.location.href = row.dataset.editUrl;
+            });
+
+            row.addEventListener("dragstart", (event) => {
+                if (isInteractiveElement(event.target)) {
+                    event.preventDefault();
+                    return;
+                }
+                draggedRow = row;
+                didDragRow = true;
+                dragPlaceholder = createDragPlaceholder();
+                row.parentNode.insertBefore(dragPlaceholder, row.nextSibling);
+                row.classList.add("is-dragging");
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", row.dataset.articleId || "");
+            });
+
+            row.addEventListener("dragover", (event) => {
+                if (!draggedRow || row === draggedRow) return;
+                event.preventDefault();
+                const rect = row.getBoundingClientRect();
+                const before = event.clientY < rect.top + rect.height / 2;
+                clearDragMarkers();
+                row.classList.add(before ? "is-drag-over-before" : "is-drag-over-after");
+                if (before) {
+                    tableBody.insertBefore(dragPlaceholder, row);
+                } else {
+                    tableBody.insertBefore(dragPlaceholder, row.nextSibling);
+                }
+            });
+
+            row.addEventListener("drop", (event) => {
+                if (!draggedRow || !dragPlaceholder) return;
+                event.preventDefault();
+                tableBody.insertBefore(draggedRow, dragPlaceholder);
+            });
+
+            row.addEventListener("dragend", async () => {
+                const completedRow = draggedRow;
+                clearDragMarkers();
+                if (completedRow && dragPlaceholder?.parentNode) {
+                    tableBody.insertBefore(completedRow, dragPlaceholder);
+                }
+                removeDragPlaceholder();
+                draggedRow?.classList.remove("is-dragging");
+                draggedRow = null;
+                if (!completedRow) return;
+                window.setTimeout(() => {
+                    didDragRow = false;
+                }, 150);
+                try {
+                    await saveDraggedOrder(completedRow);
+                } catch (error) {
+                    window.alert(error.message || "Не вдалося зберегти новий порядок новин. Оновіть сторінку і спробуйте ще раз.");
+                    window.location.reload();
+                }
+            });
+        });
+
+        const selectAll = document.getElementById("select-all-news");
+        const rowCheckboxes = Array.from(document.querySelectorAll(".news-row-checkbox"));
+        selectAll?.addEventListener("change", () => {
+            rowCheckboxes.forEach((checkbox) => {
+                checkbox.checked = selectAll.checked;
+            });
+        });
+
+        const csrfToken = document.querySelector("#news-bulk-form input[name='csrfmiddlewaretoken']")?.value || "";
+        const compareVisibleUrl = "{% url journal_routes.compare_visible_news %}";
+        const duplicateComparisonButton = document.getElementById("news-duplicate-comparison-button");
+        const duplicateComparisonText = document.getElementById("news-duplicate-comparison-text");
+        const duplicateComparisonSummary = document.getElementById("news-duplicate-comparison-summary");
+
+        const showDuplicateSummary = (message, duplicates = []) => {
+            duplicateComparisonSummary.replaceChildren();
+            const heading = document.createElement("div");
+            heading.textContent = message;
+            duplicateComparisonSummary.appendChild(heading);
+            if (!duplicates.length) return;
+
+            const list = document.createElement("ul");
+            list.className = "news-duplicate-summary-list";
+            duplicates.forEach((duplicate) => {
+                const item = document.createElement("li");
+                const description = document.createElement("div");
+                const descriptionLabel = document.createElement("strong");
+                descriptionLabel.textContent = "Короткий опис: ";
+                description.append(descriptionLabel, document.createTextNode(
+                    duplicate.short_description || "Не заповнено"
+                ));
+                const fragment = document.createElement("div");
+                const fragmentLabel = document.createElement("strong");
+                fragmentLabel.textContent = "Збіг у списку: ";
+                fragment.append(fragmentLabel, document.createTextNode(
+                    duplicate.pasted_fragment || "Фрагмент не вказано"
+                ));
+                const explanation = document.createElement("div");
+                const explanationLabel = document.createElement("strong");
+                explanationLabel.textContent = "Чому дубль: ";
+                explanation.append(explanationLabel, document.createTextNode(
+                    duplicate.explanation || "ШІ визначив збіг за змістом події."
+                ));
+                item.append(description, fragment, explanation);
+                list.appendChild(item);
+            });
+            duplicateComparisonSummary.appendChild(list);
+        };
+
+        duplicateComparisonButton?.addEventListener("click", async () => {
+            const comparisonText = duplicateComparisonText?.value.trim() || "";
+            if (!comparisonText) {
+                showDuplicateSummary("Вставте список новин для порівняння.");
+                duplicateComparisonText?.focus();
+                return;
+            }
+            const rows = visibleRows();
+            if (!rows.length) {
+                showDuplicateSummary("На екрані немає новин для порівняння.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("comparison_text", comparisonText);
+            formData.append("q", document.querySelector("#news-bulk-form input[name='q']")?.value || "");
+            formData.append("created_date", document.querySelector("#news-bulk-form input[name='created_date']")?.value || "");
+            rows.forEach((row) => formData.append("article_ids", row.dataset.articleId || ""));
+
+            const previousText = duplicateComparisonButton.textContent;
+            duplicateComparisonButton.disabled = true;
+            duplicateComparisonButton.textContent = "Порівняння...";
+            showDuplicateSummary("Порівняння...");
+            try {
+                const response = await fetch(compareVisibleUrl, {
+                    method: "POST",
+                    headers: {"X-CSRFToken": csrfToken},
+                    body: formData,
+                });
+                let payload = {};
+                try {
+                    payload = await response.json();
+                } catch (error) {
+                    payload = {};
+                }
+                if (!response.ok || !payload.ok) {
+                    throw new Error(payload.error || "Не вдалося порівняти новини.");
+                }
+                const duplicates = payload.duplicates || [];
+                if (!duplicates.length) {
+                    showDuplicateSummary("Повторів серед виведених новин не знайдено.");
+                    return;
+                }
+                showDuplicateSummary(`Знайдено повторів: ${duplicates.length}`, duplicates);
+            } catch (error) {
+                showDuplicateSummary(error.message || "Не вдалося порівняти новини.");
+            } finally {
+                duplicateComparisonButton.disabled = false;
+                duplicateComparisonButton.textContent = previousText;
+            }
+        });
+
+        document.querySelectorAll(".news-move-button").forEach((button) => {
+            button.addEventListener("click", async () => {
+                const formData = new FormData();
+                formData.append("direction", button.dataset.direction || "");
+                formData.append("q", document.querySelector("#news-bulk-form input[name='q']")?.value || "");
+                formData.append("created_date", document.querySelector("#news-bulk-form input[name='created_date']")?.value || "");
+                button.disabled = true;
+                try {
+                    const response = await fetch(button.dataset.moveUrl, {
+                        method: "POST",
+                        headers: {"X-CSRFToken": csrfToken},
+                        body: formData,
+                    });
+                    if (!response.ok) throw new Error("Move failed");
+                    window.location.reload();
+                } catch (error) {
+                    button.disabled = false;
+                    window.alert("Не вдалося змінити порядок новин. Оновіть сторінку і спробуйте ще раз.");
+                }
+            });
+        });
+
+        document.querySelectorAll(".news-output-cycle").forEach((button) => {
+            const values = (button.dataset.values || "").split("|");
+            const labels = (button.dataset.labels || "").split("|");
+            const labelForValue = (value) => {
+                const index = values.indexOf(value);
+                return labels[index] || value;
+            };
+            button.addEventListener("click", async () => {
+                if (!values.length) return;
+                const previousValue = button.dataset.currentValue || values[0];
+                const previousIndex = Math.max(values.indexOf(previousValue), 0);
+                const nextValue = values[(previousIndex + 1) % values.length];
+                const formData = new FormData();
+                formData.append(button.dataset.fieldName, nextValue);
+                button.dataset.currentValue = nextValue;
+                button.textContent = labelForValue(nextValue);
+                button.disabled = true;
+                try {
+                    const response = await fetch(button.dataset.updateUrl, {
+                        method: "POST",
+                        headers: {"X-CSRFToken": csrfToken},
+                        body: formData,
+                    });
+                    if (!response.ok) {
+                        throw new Error("Save failed");
+                    }
+                } catch (error) {
+                    button.dataset.currentValue = previousValue;
+                    button.textContent = labelForValue(previousValue);
+                    window.alert("Не вдалося зберегти висновок. Оновіть сторінку і спробуйте ще раз.");
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        document.getElementById("news-rate-visible-button")?.addEventListener("click", async (event) => {
+            const button = event.currentTarget;
+            const ratingCells = Array.from(document.querySelectorAll(".news-rating-cell[data-rate-url]"));
+            if (!ratingCells.length) {
+                window.alert("На сторінці немає новин для оцінювання.");
+                return;
+            }
+            const previousText = button.textContent;
+            let successCount = 0;
+            let errorCount = 0;
+            button.disabled = true;
+            try {
+                for (const [index, cell] of ratingCells.entries()) {
+                    button.textContent = `Оцінювання... ${index + 1}/${ratingCells.length}`;
+                    try {
+                        const response = await fetch(cell.dataset.rateUrl, {
+                            method: "POST",
+                            headers: {"X-CSRFToken": csrfToken},
+                        });
+                        let payload = {};
+                        try {
+                            payload = await response.json();
+                        } catch (error) {
+                            payload = {};
+                        }
+                        if (!response.ok || !payload.ok) {
+                            throw new Error(payload.error || "Не вдалося оцінити новину.");
+                        }
+                        const valueElement = cell.querySelector(".news-rating-value");
+                        if (valueElement) {
+                            valueElement.textContent = payload.label || `${payload.rating}/10`;
+                        }
+                        successCount += 1;
+                    } catch (error) {
+                        errorCount += 1;
+                    }
+                }
+                if (errorCount) {
+                    window.alert(`Оцінено новин: ${successCount}. Не вдалося оцінити: ${errorCount}. Спробуйте ще раз.`);
+                }
+            } finally {
+                button.disabled = false;
+                button.textContent = previousText;
+            }
+        });
+
+        // Single-news deletion: confirmation stays inside the metadata cell.
+        let activeDeleteControls = null;
+        const closeDeleteConfirmation = (controls, restoreFocus = true) => {
+            if (!controls || controls.dataset.deleting === "true") return;
+            controls.querySelector(".news-delete-confirmation").hidden = true;
+            const trigger = controls.querySelector(".news-delete-button");
+            trigger.setAttribute("aria-expanded", "false");
+            if (activeDeleteControls === controls) activeDeleteControls = null;
+            if (restoreFocus) trigger.focus();
+        };
+
+        document.querySelectorAll(".news-delete-controls").forEach((controls) => {
+            const button = controls.querySelector(".news-delete-button");
+            const panel = controls.querySelector(".news-delete-confirmation");
+            const confirmButton = controls.querySelector("[data-confirm-news-delete]");
+            const cancelButton = controls.querySelector("[data-cancel-news-delete]");
+            const errorMessage = controls.querySelector("[data-news-delete-error]");
+
+            button.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (activeDeleteControls?.dataset.deleting === "true") return;
+                closeDeleteConfirmation(activeDeleteControls, false);
+                activeDeleteControls = controls;
+                errorMessage.hidden = true;
+                errorMessage.textContent = "";
+                panel.hidden = false;
+                button.setAttribute("aria-expanded", "true");
+                cancelButton.focus();
+            });
+            cancelButton.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                closeDeleteConfirmation(controls);
+            });
+            controls.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeDeleteConfirmation(controls);
+                }
+            });
+            confirmButton.addEventListener("click", async (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (panel.hidden || controls.dataset.deleting === "true") return;
+                const row = button.closest("tr");
+                controls.dataset.deleting = "true";
+                button.disabled = confirmButton.disabled = cancelButton.disabled = true;
+                confirmButton.textContent = "Видалення...";
+                errorMessage.hidden = true;
+                try {
+                    const response = await fetch(button.dataset.deleteUrl, {
+                        method: "POST",
+                        headers: {"X-CSRFToken": csrfToken},
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok || !payload?.ok) {
+                        throw new Error(payload?.error || "Не вдалося видалити новину.");
+                    }
+                    row?.remove();
+                    activeDeleteControls = null;
+                    if (tableBody && !tableBody.querySelector(".news-journal-row")) {
+                        tableBody.insertAdjacentHTML(
+                            "beforeend",
+                            '<tr><td colspan="{% if is_presentation %}7{% else %}9{% endif %}" class="text-center py-4" data-empty-news-row>Новин ще немає.</td></tr>'
+                        );
+                    }
+                } catch (error) {
+                    errorMessage.textContent = error.message || "Не вдалося видалити новину. Спробуйте ще раз.";
+                    errorMessage.hidden = false;
+                    cancelButton.focus();
+                } finally {
+                    controls.dataset.deleting = "false";
+                    button.disabled = confirmButton.disabled = cancelButton.disabled = false;
+                    confirmButton.textContent = "Видалити";
+                }
+            });
+        });
+
+        document.getElementById("news-bulk-form")?.addEventListener("submit", (event) => {
+            if (event.submitter?.value === "delete") {
+                if (!window.confirm("Видалити всі позначені новини? Цю дію не можна скасувати.")) {
+                    event.preventDefault();
+                }
+            }
+        });
+
+        const bulkForm = document.getElementById("news-bulk-form");
+        const browserArticleTextsInput = document.getElementById("news-browser-article-texts");
+        const aiCounter = document.getElementById("news-ai-counter");
+        const aiCounterValue = document.getElementById("news-ai-counter-value");
+        const transferStatus = document.getElementById("news-article-transfer-status");
+        const transferPayload = document.getElementById("news-article-transfer-payload");
+        const importClipboardButton = document.getElementById("news-import-article-clipboard");
+        const bookmarkletLink = document.getElementById("news-article-bookmarklet");
+        const browserTextsStorageKey = "news-browser-article-texts-v1{% if is_presentation %}-presentations{% endif %}";
+        const browserArticleBookmarklet = `javascript:(()=>{const walk=x=>Array.isArray(x)?x.flatMap(walk):x&&typeof x==="object"?[x,...walk(x["@graph"]||[])]:[];let a;for(const s of document.querySelectorAll('script[type="application/ld+json"]'))try{a=walk(JSON.parse(s.textContent)).find(x=>{const t=Array.isArray(x["@type"])?x["@type"]:[x["@type"]];return t.some(v=>String(v).toLowerCase()==="newsarticle")&&x.articleBody});if(a)break}catch{}if(!a){alert("На сторінці не знайдено текст NewsArticle.");return}const data=JSON.stringify({url:location.href.split("#")[0],title:a.headline||document.title,text:String(a.articleBody).trim()});navigator.clipboard.writeText(data).then(()=>alert("Текст статті скопійовано. Поверніться до журналу новин та імпортуйте його з буфера.")).catch(()=>window.prompt("Скопіюйте текст статті та вставте його в журнал новин:",data))})()`;
+
+        const normalizeBrowserArticleUrl = (value) => {
+            try {
+                const url = new URL(value);
+                url.hash = "";
+                return url.href;
+            } catch (error) {
+                return "";
+            }
+        };
+
+        const loadBrowserArticleTexts = () => {
+            try {
+                const stored = JSON.parse(sessionStorage.getItem(browserTextsStorageKey) || "{}");
+                return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+            } catch (error) {
+                return {};
+            }
+        };
+
+        const saveBrowserArticleTexts = (stored) => {
+            sessionStorage.setItem(browserTextsStorageKey, JSON.stringify(stored));
+        };
+
+        const showImportedBrowserTextCount = () => {
+            const count = Object.keys(loadBrowserArticleTexts()).length;
+            transferStatus.textContent = count
+                ? `Імпортовано текстів статей: ${count}.`
+                : "Текстів із браузера ще не імпортовано.";
+        };
+
+        const importBrowserArticleText = (rawValue) => {
+            let payload;
+            try {
+                payload = JSON.parse(rawValue);
+            } catch (error) {
+                throw new Error("Не вдалося прочитати JSON із буфера обміну.");
+            }
+            if (!payload || typeof payload.url !== "string" || typeof payload.text !== "string") {
+                throw new Error("У буфері немає URL та тексту статті.");
+            }
+            const articleUrl = normalizeBrowserArticleUrl(payload.url);
+            const articleText = payload.text.trim();
+            if (!articleUrl || articleText.split(/\s+/).filter(Boolean).length < 20) {
+                throw new Error("Текст статті порожній або закороткий.");
+            }
+            if (articleText.length > 50000) {
+                throw new Error("Текст статті перевищує дозволений розмір.");
+            }
+            const matchingRows = visibleRows().filter(
+                (row) => normalizeBrowserArticleUrl(row.dataset.originalUrl) === articleUrl
+            );
+            if (!matchingRows.length) {
+                throw new Error("У журналі не знайдено новини з URL цієї сторінки.");
+            }
+
+            const stored = loadBrowserArticleTexts();
+            stored[articleUrl] = {
+                url: articleUrl,
+                title: String(payload.title || "").slice(0, 500),
+                text: articleText,
+            };
+            saveBrowserArticleTexts(stored);
+            transferPayload.value = "";
+            showImportedBrowserTextCount();
+            transferStatus.textContent = `Текст імпортовано: ${payload.title || articleUrl}`;
+        };
+
+        bookmarkletLink.href = browserArticleBookmarklet;
+        bookmarkletLink.addEventListener("click", (event) => event.preventDefault());
+        importClipboardButton?.addEventListener("click", async () => {
+            let clipboardText = transferPayload.value.trim();
+            if (!clipboardText) {
+                try {
+                    clipboardText = await navigator.clipboard.readText();
+                } catch (error) {
+                    transferStatus.textContent = "Вставте JSON із буфера в поле нижче та натисніть Enter.";
+                    transferPayload.focus();
+                    return;
+                }
+            }
+            try {
+                importBrowserArticleText(clipboardText);
+            } catch (error) {
+                transferStatus.textContent = error.message;
+            }
+        });
+        transferPayload?.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" || event.shiftKey) return;
+            event.preventDefault();
+            try {
+                importBrowserArticleText(transferPayload.value.trim());
+            } catch (error) {
+                transferStatus.textContent = error.message;
+            }
+        });
+        showImportedBrowserTextCount();
+
+        bulkForm?.addEventListener("submit", async (event) => {
+            if (event.submitter?.value !== "ai_process") return;
+            event.preventDefault();
+            const selectedCheckboxes = Array.from(
+                bulkForm.querySelectorAll(".news-row-checkbox:checked")
+            );
+            if (!selectedCheckboxes.length) {
+                window.alert("Оберіть хоча б одну новину.");
+                return;
+            }
+            const storedBrowserTexts = loadBrowserArticleTexts();
+            const bulkActionUrl = new URL(
+                bulkForm.getAttribute("action") || window.location.href,
+                window.location.href
+            ).href;
+            let completed = 0;
+            let processed = 0;
+            let updated = 0;
+            let errors = 0;
+            let lastError = "";
+            const total = selectedCheckboxes.length;
+            bulkForm.querySelectorAll('button[type="submit"]').forEach((button) => {
+                button.disabled = true;
+            });
+            aiCounter.hidden = false;
+            aiCounter.firstChild.textContent = "Обробка ШІ: ";
+            aiCounterValue.textContent = `0 з ${total}`;
+
+            for (const checkbox of selectedCheckboxes) {
+                const row = checkbox.closest(".news-journal-row");
+                const articleUrl = normalizeBrowserArticleUrl(row?.dataset.originalUrl || "");
+                const imported = storedBrowserTexts[articleUrl];
+                const browserTextsForArticle = {};
+                if (row && imported) {
+                    browserTextsForArticle[row.dataset.articleId] = imported;
+                }
+                const formData = new FormData();
+                formData.set("csrfmiddlewaretoken", csrfToken);
+                formData.set("action", "ai_process");
+                formData.append("selected_articles", checkbox.value);
+                formData.set("browser_article_texts", JSON.stringify(browserTextsForArticle));
+
+                try {
+                    const response = await fetch(bulkActionUrl, {
+                        method: "POST",
+                        headers: {
+                            "Accept": "application/json",
+                            "X-CSRFToken": csrfToken,
+                            "X-Requested-With": "XMLHttpRequest",
+                        },
+                        body: formData,
+                    });
+                    const responseText = await response.text();
+                    if (response.redirected) {
+                        throw new Error("Сервер перенаправив запит. Перезапустіть uWSGI після оновлення.");
+                    }
+                    let payload;
+                    try {
+                        payload = JSON.parse(responseText);
+                    } catch (parseError) {
+                        if (response.status === 403) {
+                            throw new Error("Доступ заборонено або завершилася сесія. Оновіть сторінку.");
+                        }
+                        if (response.status === 404) {
+                            throw new Error(`Обробник не знайдено (HTTP 404): ${response.url || bulkActionUrl}`);
+                        }
+                        throw new Error("Сервер повернув HTML замість JSON. Перезапустіть uWSGI після оновлення.");
+                    }
+                    if (!response.ok || !payload.ok) {
+                        throw new Error(payload.error || `HTTP ${response.status}`);
+                    }
+                    processed += Number(payload.result?.processed || 0);
+                    updated += Number(payload.result?.updated || 0);
+                    const resultErrors = Number(payload.result?.errors || 0);
+                    errors += resultErrors;
+                    if (resultErrors) {
+                        const detail = payload.result?.error_details?.[0];
+                        lastError = detail?.error || "ШІ не зміг обробити новину.";
+                    }
+                    if (imported) {
+                        delete storedBrowserTexts[articleUrl];
+                    }
+                } catch (error) {
+                    errors += 1;
+                    lastError = error.message || "Невідома помилка обробки.";
+                } finally {
+                    completed += 1;
+                    aiCounterValue.textContent = `${completed} з ${total}${lastError ? ` — ${lastError}` : ""}`;
+                }
+            }
+
+            saveBrowserArticleTexts(storedBrowserTexts);
+            aiCounter.firstChild.textContent = "Обробку завершено: ";
+            aiCounterValue.textContent = `${completed} з ${total}. Оброблено: ${processed}. Оновлено: ${updated}. Помилок: ${errors}.${lastError ? ` Остання помилка: ${lastError}` : ""}`;
+            if (!errors) {
+                window.setTimeout(() => window.location.reload(), 1500);
+            } else {
+                bulkForm.querySelectorAll('button[type="submit"]').forEach((button) => {
+                    button.disabled = false;
+                });
+            }
+        });
+    })();
+</script>
+{% endblock content %}

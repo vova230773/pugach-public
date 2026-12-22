@@ -1,0 +1,59 @@
+.file-input-uk {
+    align-items: stretch;
+    display: flex;
+    min-width: 0;
+}
+
+.file-input-uk > input[type="file"] {
+    height: 1px;
+    margin: -1px;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+}
+
+.file-input-uk__button {
+    align-items: center;
+    background: #eaf6ff;
+    border: 1px solid #86b7fe;
+    border-radius: 0.375rem 0 0 0.375rem;
+    color: #084298;
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 600;
+    min-height: 38px;
+    padding: 0.375rem 0.75rem;
+    white-space: nowrap;
+}
+
+.file-input-uk__button:hover,
+.file-input-uk__button:focus {
+    background: #dceeff;
+}
+
+.file-input-uk__label {
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-left: 0;
+    border-radius: 0 0.375rem 0.375rem 0;
+    color: #6c757d;
+    flex: 1 1 auto;
+    min-height: 38px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0.375rem 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-input-uk.is-disabled .file-input-uk__button {
+    background: #e9ecef;
+    border-color: #ced4da;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
+.file-input-uk.is-disabled .file-input-uk__label {
+    background: #e9ecef;
+}

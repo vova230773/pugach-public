@@ -1,0 +1,1411 @@
+{% extends "base2.html" %}
+
+{% block title %}Pugach-RSS{% endblock title %}
+
+{% block css %}
+<style>
+    .rss-layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(220px, var(--rss-left-width, 25%)) 8px minmax(320px, 1fr);
+    }
+
+    .rss-resizer {
+        background: #d8d4c4;
+        border-radius: 4px;
+        cursor: col-resize;
+        min-height: 100%;
+        width: 8px;
+    }
+
+    .rss-resizer:hover,
+    .rss-resizer.dragging {
+        background: #81856c;
+    }
+
+    .rss-source-panel,
+    .rss-news-panel {
+        background: #fff;
+        border: 1px solid #d8d4c4;
+        border-radius: 8px;
+    }
+
+    .rss-journal-button {
+            justify-content: center;
+            width: 100%;
+        }
+
+    .rss-journal-button:hover,
+    .rss-journal-button:focus {
+        background: #0b5ed7;
+        border-color: #0a58ca;
+        box-shadow: 0 6px 16px rgba(13, 110, 253, 0.32);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .rss-source-panel {
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    .rss-source-link {
+        align-items: center;
+        border-radius: 6px;
+        color: #292820;
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        padding: 8px 10px;
+        text-decoration: none;
+    }
+
+    .rss-source-link:hover,
+    .rss-source-link.active {
+        background: #0d6efd;
+        color: #fff;
+    }
+
+    .rss-source-actions {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 10px;
+    }
+
+    .rss-source-row {
+        align-items: center;
+        border-radius: 6px;
+        display: grid;
+        gap: 4px;
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        margin-bottom: 2px;
+    }
+
+    .rss-source-row .rss-source-link {
+        min-width: 0;
+    }
+
+    .rss-source-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .rss-source-new-count {
+        border: 1px solid #ced4da;
+        border-radius: 999px;
+        color: #535344;
+        flex: 0 0 auto;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1;
+        min-width: 24px;
+        padding: 3px 6px;
+        text-align: center;
+    }
+
+    .rss-source-link.active .rss-source-new-count,
+    .rss-source-link:hover .rss-source-new-count {
+        border-color: rgba(255, 255, 255, 0.75);
+        color: #fff;
+    }
+
+    .rss-source-row.inactive .rss-source-link {
+        color: #666553;
+        opacity: 0.7;
+    }
+
+    .rss-icon-btn {
+        align-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        display: inline-flex;
+        height: 28px;
+        justify-content: center;
+        padding: 0;
+        width: 28px;
+    }
+
+    .rss-icon-btn:hover {
+        background: #e5e2d5;
+    }
+
+    .rss-news-panel {
+        padding: 16px;
+    }
+
+    .rss-toolbar {
+        align-items: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .rss-period-form {
+        align-items: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .rss-refresh-progress {
+        min-width: 240px;
+        max-width: 360px;
+    }
+
+    .rss-refresh-progress .progress {
+        height: 6px;
+    }
+
+    .rss-auto-refresh-timer {
+        border: 1px solid #d8d4c4;
+        border-radius: 6px;
+        color: #535344;
+        font-size: 0.875rem;
+        padding: 6px 10px;
+        white-space: nowrap;
+    }
+
+    .rss-scan-summary {
+        color: #535344;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 0.875rem;
+        gap: 8px 14px;
+        margin-top: 4px;
+    }
+
+    .rss-scan-summary strong {
+        color: #292820;
+    }
+
+    .rss-item {
+        border-top: 1px solid #e5e2d5;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 14px 0;
+    }
+
+    .rss-item:first-of-type {
+        border-top: 0;
+    }
+
+    .rss-list-header {
+        border-top: 1px solid #e5e2d5;
+        color: #666553;
+        display: grid;
+        font-size: 0.8125rem;
+        gap: 10px;
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 8px 0;
+    }
+
+    .rss-list-header a {
+        color: inherit;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .rss-meta {
+        color: #666553;
+        font-size: 0.875rem;
+        margin-bottom: 4px;
+    }
+
+    .rss-source-name {
+        border-radius: 999px;
+        background: #e7f1ff;
+        color: #6a6e5b;
+        display: inline-block;
+        font-weight: 700;
+        padding: 1px 7px;
+    }
+
+    .rss-title-row {
+        align-items: flex-start;
+        display: flex;
+        gap: 8px;
+    }
+
+    .rss-title-row h3 {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .rss-description {
+        color: #343a40;
+        margin-bottom: 8px;
+        white-space: normal;
+    }
+
+    .rss-item-image {
+        border: 1px solid #d8d4c4;
+        border-radius: 6px;
+        float: left;
+        height: 82px;
+        margin: 2px 12px 8px 0;
+        object-fit: cover;
+        width: 120px;
+    }
+
+    .rss-selected-toggle {
+        align-items: center;
+        border: 1px solid #adb5bd;
+        border-radius: 50%;
+        background: #f8f9fa;
+        color: #495057;
+        display: inline-flex;
+        font-weight: 700;
+        height: 34px;
+        justify-content: center;
+        margin-top: 2px;
+        width: 34px;
+    }
+
+    .rss-selected-toggle.active {
+        background: #198754;
+        border-color: #198754;
+        color: #fff;
+    }
+
+    @media (max-width: 767.98px) {
+        .rss-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .rss-resizer {
+            display: none;
+        }
+
+        .rss-news-panel {
+            order: 1;
+        }
+
+        .rss-source-panel {
+            max-height: 260px;
+            order: 2;
+        }
+
+        .rss-journal-button {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+<main class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3 flex-wrap">
+        <div>
+            <h1 class="h3 mb-1">RSS-новини</h1>
+            <p class="text-secondary mb-0">Стрічки RSS та Atom із підключених джерел</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'news:telegram_journal' %}">Telegram-новини</a>
+        <a class="btn rss-journal-button" href="{% url 'news:journal' %}">
+            <span aria-hidden="true">←</span>
+            <span>До журналу</span>
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="rss-layout">
+        <aside class="rss-source-panel">
+            <input type="hidden" id="rss-csrf-token" value="{{ csrf_token }}">
+            <div class="rss-source-actions">
+                <button class="btn btn-sm btn-primary" type="button" id="rss-add-button">+ RSS</button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" id="rss-import-button">Імпорт OPML</button>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'news:rss_opml_export' %}">Експорт OPML</a>
+            </div>
+            <form id="rss-import-form" class="d-none" enctype="multipart/form-data">
+                <input type="file" id="rss-import-file" name="opml_file" accept=".opml,.xml">
+            </form>
+            <a class="rss-source-link{% if not selected_source %} active{% endif %}"
+               href="{% url 'news:rss_journal' %}{% if source_query %}?{{ source_query }}{% endif %}">
+                Усі джерела
+            </a>
+            <div id="rss-source-list">
+                {% for source in sources %}
+                    <div class="rss-source-row{% if not source.is_active %} inactive{% endif %}"
+                         data-source-id="{{ source.pk }}"
+                         data-name="{{ source.name }}"
+                         data-feed-url="{{ source.feed_url }}"
+                         data-site-url="{{ source.site_url }}"
+                         data-is-active="{% if source.is_active %}1{% else %}0{% endif %}">
+                        <a class="rss-source-link{% if selected_source and selected_source.pk == source.pk %} active{% endif %}"
+                           href="{% url 'news:rss_journal' %}?source={{ source.pk }}{% if source_query %}&{{ source_query }}{% endif %}"
+                           title="{{ source.feed_url }}">
+                            <span class="rss-source-title">{{ source.name }}</span>
+                            <span class="rss-source-new-count" title="Новин цієї стрічки у журналі">{{ source.item_count }}</span>
+                        </a>
+                        <button class="rss-icon-btn rss-edit-source" type="button" title="Редагувати">✎</button>
+                        <button class="rss-icon-btn rss-toggle-source" type="button" title="{% if source.is_active %}Вимкнути{% else %}Увімкнути{% endif %}">{% if source.is_active %}●{% else %}○{% endif %}</button>
+                        <button class="rss-icon-btn rss-delete-source" type="button" title="Видалити">🗑</button>
+                    </div>
+                {% empty %}
+                    <div class="text-muted small p-2" id="rss-empty-message">RSS-джерела ще не додані.</div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <div class="rss-resizer" id="rss-resizer" title="Змінити ширину панелей"></div>
+
+        <section class="rss-news-panel">
+            <div class="rss-toolbar">
+                <div>
+                    <h2 class="h5 mb-1">{% if selected_source %}{{ selected_source.name }}{% else %}Усі джерела{% endif %}</h2>
+                    <div class="text-muted small">Знайдено: {{ found_count }} · На сторінці: {{ rss_page_size }}</div>
+                    <div class="rss-scan-summary" id="rss-scan-summary">
+                        <span>У базі: <strong id="rss-scan-item-count">{{ rss_scan_summary.item_count }}</strong></span>
+                        <span>Останнє сканування: <strong id="rss-scan-last-at">{{ rss_scan_summary.last_scan_display }}</strong></span>
+                        <span>Додано: <strong id="rss-scan-added">{{ rss_scan_summary.added }}</strong></span>
+                        <span>Видалено старих: <strong id="rss-scan-old-deleted">{{ rss_scan_summary.old_deleted }}</strong></span>
+                    </div>
+                </div>
+                <form method="get" class="rss-period-form">
+                    {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source.pk }}">{% endif %}
+                    <button class="btn btn-sm btn-outline-danger" type="button" id="rss-delete-duplicates-button" title="Видалити дублі за першими 50 символами заголовку" aria-label="Видалити дублі">⧉</button>
+                    <button class="btn btn-sm btn-outline-primary" type="button" id="rss-refresh-button">Сканувати зараз</button>
+                    <div class="rss-auto-refresh-timer" id="rss-auto-refresh-timer">
+                        Наступний парсинг через: <span id="rss-auto-refresh-countdown">--:--</span>
+                    </div>
+                    <div class="rss-refresh-progress d-none" id="rss-refresh-progress">
+                        <div class="small text-muted mb-1" id="rss-refresh-progress-text">RSS-оновлення...</div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                 id="rss-refresh-progress-bar"
+                                 role="progressbar"
+                                 style="width: 100%;"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"
+                                 aria-valuenow="100"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label mb-1" for="rss-keyword-set">Набір ключових слів</label>
+                        <select class="form-select form-select-sm" id="rss-keyword-set" name="keyword_set">
+                            <option value="">Без набору</option>
+                            {% for keyword_set in keyword_sets %}
+                                <option value="{{ keyword_set.pk }}"
+                                        data-name="{{ keyword_set.name|escape }}"
+                                        data-keywords="{{ keyword_set.keywords|escape }}"
+                                        data-default="{% if keyword_set.is_default %}1{% else %}0{% endif %}"
+                                        {% if selected_keyword_set_id == keyword_set.pk|stringformat:"s" %}selected{% endif %}>
+                                    {{ keyword_set.name }}{% if keyword_set.is_default %} *{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex-grow-1">
+                        <label class="form-label mb-1" for="rss-keywords">Ключові слова</label>
+                        <input class="form-control form-control-sm" id="rss-keywords" name="keywords" value="{{ keywords_value }}">
+                    </div>
+                    <button class="btn btn-sm btn-primary" type="submit">Сортувати</button>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'news:rss_journal' %}" title="Скинути сортування" aria-label="Скинути сортування">↺</a>
+                    <button class="btn btn-sm btn-outline-primary" type="button" id="rss-keyword-set-save" title="Зберегти набір">Зберегти</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" id="rss-keyword-set-create" title="Створити набір">+</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" id="rss-keyword-set-rename" title="Редагувати назву">✎</button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" id="rss-keyword-set-delete" title="Видалити набір">🗑</button>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" id="rss-keyword-set-default">
+                        <span class="form-check-label small">За замовч.</span>
+                    </label>
+                    <div>
+                        <label class="form-label mb-1" for="rss-period">За часом</label>
+                        <select class="form-select form-select-sm" id="rss-period" name="period">
+                            {% for value, label in period_choices %}
+                                <option value="{{ value }}" {% if selected_period == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label mb-1">&nbsp;</label>
+                        <button class="btn btn-sm btn-success d-block" type="button" id="rss-transfer-selected">
+                            Перенести вибрані в журнал
+                        </button>
+                    </div>
+                    <div>
+                        <label class="form-label mb-1">&nbsp;</label>
+                        <button class="btn btn-sm btn-outline-danger d-block" type="button" id="rss-clear-items">
+                            Очистити список
+                        </button>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" type="button" id="rss-transfer-presentations">До журналу презентацій</button>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'news:presentation_journal' %}">Журнал презентацій →</a>
+                    <button class="btn btn-sm btn-primary" type="button" id="rss-ai-select"
+                            title="Відібрати всі новини сторінки: війна, військові події, політика, кримінал, диверсії, президенти, міністри, прем'єри, Зеленський, Трамп, Рубіо, Мерц, Ле Пен"
+                            {% if not items %}disabled{% endif %}>ШІ: відібрати новини сторінки</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" id="rss-clear-selection" title="Зняти позначки з усіх RSS-новин">Зняти все</button>
+                </form>
+            </div>
+
+            <div class="small text-muted mb-2 d-none" id="rss-ai-select-status" role="status" aria-live="polite"></div>
+
+            {% if items %}
+                <div class="rss-list-header">
+                    <a href="{% url 'news:rss_journal' %}{% if selected_sort_query %}?{{ selected_sort_query }}{% endif %}" title="Показати відмічені зверху">0/1</a>
+                    <span>Новина</span>
+                </div>
+            {% endif %}
+
+            {% for item in items %}
+                <article class="rss-item" data-item-id="{{ item.pk }}">
+                    <div>
+                        <button class="rss-selected-toggle{% if item.is_selected %} active{% endif %}"
+                                type="button"
+                                title="Виділено"
+                                aria-label="Виділено"
+                                data-selected="{% if item.is_selected %}1{% else %}0{% endif %}">
+                            {% if item.is_selected %}1{% else %}0{% endif %}
+                        </button>
+                    </div>
+                    <div>
+                        <div class="rss-meta">
+                            {{ item.published_display }} · <span class="rss-source-name">{{ item.source_name }}</span>
+                        </div>
+                        <div class="rss-title-row">
+                            <h3 class="h5 mb-1 rss-item-title">{{ item.title }}</h3>
+                            <button class="rss-icon-btn rss-translate-title"
+                                    type="button"
+                                    title="Перекласти заголовок українською"
+                                    aria-label="Перекласти заголовок українською">
+                                🌐
+                            </button>
+                        </div>
+                        {% if item.image_url %}
+                            <img class="rss-item-image" src="{{ item.image_url }}" alt="" loading="lazy">
+                        {% endif %}
+                        {% if item.description %}
+                            <div class="rss-description">{{ item.description|truncatechars:600 }}</div>
+                        {% endif %}
+                        {% if item.link %}
+                            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Відкрити новину ↗</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="alert alert-warning mb-0">Новин за вибраними умовами немає.</div>
+            {% endfor %}
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="mt-3" aria-label="Сторінки RSS-новин">
+                    <ul class="pagination mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a></li>
+                        {% endif %}
+                        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.next_page_number }}">Далі</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="modal fade" id="rss-source-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="rss-source-form">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="rss-source-modal-title">Додати RSS</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rss-source-id">
+                    <div class="mb-3">
+                        <label class="form-label" for="rss-source-name">Назва</label>
+                        <input class="form-control" id="rss-source-name" name="name" maxlength="255">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="rss-source-feed-url">RSS URL</label>
+                        <input class="form-control" id="rss-source-feed-url" name="feed_url" type="url" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label" for="rss-source-site-url">URL сайту</label>
+                        <input class="form-control" id="rss-source-site-url" name="site_url" type="url">
+                    </div>
+                    <div class="alert alert-danger d-none mt-3 mb-0" id="rss-source-error"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="submit" class="btn btn-primary" id="rss-source-save-button">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock content %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const csrfToken = document.getElementById("rss-csrf-token").value;
+        const sourceList = document.getElementById("rss-source-list");
+        const currentPeriod = "{{ selected_period|escapejs }}";
+        const sourceQuery = "{{ source_query|escapejs }}";
+        const selectedSourceId = "{{ selected_source_id|escapejs }}";
+        const createUrl = "{% url 'news:rss_source_create' %}";
+        const updateUrlTemplate = "{% url 'news:rss_source_update' 0 %}";
+        const toggleUrlTemplate = "{% url 'news:rss_source_toggle' 0 %}";
+        const deleteUrlTemplate = "{% url 'news:rss_source_delete' 0 %}";
+        const itemSelectUrlTemplate = "{% url 'news:rss_item_select' 0 %}";
+        const aiSelectUrl = "{% url 'news:rss_ai_select' %}";
+        let rssAiSelecting = false;
+        let rssClearingSelection = false;
+        let rssSelectionPending = 0;
+        const transferSelectedUrl = "{% url 'news:rss_transfer_selected' %}";
+        const clearItemsUrl = "{% url 'news:rss_clear_items' %}";
+        const deleteDuplicatesUrl = "{% url 'news:rss_delete_duplicate_items' %}";
+        const refreshStartUrl = "{% url 'news:rss_refresh_start' %}";
+        const refreshStatusUrl = "{% url 'news:rss_refresh_status' %}";
+        const translateTitleUrlTemplate = "{% url 'news:rss_item_translate_title' 0 %}";
+        const clearSelectionUrl = "{% url 'news:rss_clear_selection' %}";
+        const keywordSetCreateUrl = "{% url 'news:rss_keyword_set_create' %}";
+        const keywordSetUpdateUrlTemplate = "{% url 'news:rss_keyword_set_update' 0 %}";
+        const keywordSetDeleteUrlTemplate = "{% url 'news:rss_keyword_set_delete' 0 %}";
+        const importUrl = "{% url 'news:rss_opml_import' %}";
+        const journalUrl = "{% url 'news:rss_journal' %}";
+        const refreshProgressStoreKey = "newsRssRefreshProgress";
+        const autoRefreshTimer = document.getElementById("rss-auto-refresh-timer");
+        const autoRefreshCountdown = document.getElementById("rss-auto-refresh-countdown");
+        const scanItemCount = document.getElementById("rss-scan-item-count");
+        const scanLastAt = document.getElementById("rss-scan-last-at");
+        const scanAdded = document.getElementById("rss-scan-added");
+        const scanOldDeleted = document.getElementById("rss-scan-old-deleted");
+        let autoRefreshStatus = {};
+        let autoRefreshDeadline = null;
+        const modalElement = document.getElementById("rss-source-modal");
+        const sourceModal = window.bootstrap ? new bootstrap.Modal(modalElement) : null;
+        const form = document.getElementById("rss-source-form");
+        const errorBox = document.getElementById("rss-source-error");
+        const keywordSetSelect = document.getElementById("rss-keyword-set");
+        const keywordsInput = document.getElementById("rss-keywords");
+        const keywordSetDefault = document.getElementById("rss-keyword-set-default");
+
+        function sourceUrl(template, id) {
+            return template.replace("/0/", "/" + id + "/");
+        }
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.classList.remove("d-none");
+        }
+
+        function clearError() {
+            errorBox.textContent = "";
+            errorBox.classList.add("d-none");
+        }
+
+        function request(url, options) {
+            return fetch(url, Object.assign({
+                method: "POST",
+                headers: {"X-CSRFToken": csrfToken},
+            }, options || {})).then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.ok) {
+                        throw new Error(data.error || "Запит не виконано.");
+                    }
+                    return data;
+                });
+            });
+        }
+
+        function updateKeywordSetDefaultState() {
+            const option = keywordSetSelect.selectedOptions[0];
+            keywordSetDefault.checked = Boolean(option && option.dataset.default === "1");
+            keywordSetDefault.disabled = !keywordSetSelect.value;
+        }
+
+        function markDefaultKeywordSet(selectedId, isDefault) {
+            if (!isDefault) {
+                return;
+            }
+            Array.from(keywordSetSelect.options).forEach(function (option) {
+                if (!option.value) {
+                    return;
+                }
+                option.dataset.default = option.value === String(selectedId) ? "1" : "0";
+                option.textContent = option.dataset.name + (option.dataset.default === "1" ? " *" : "");
+            });
+        }
+
+        function upsertKeywordSetOption(keywordSet) {
+            let option = keywordSetSelect.querySelector('option[value="' + keywordSet.id + '"]');
+            if (!option) {
+                option = document.createElement("option");
+                option.value = keywordSet.id;
+                keywordSetSelect.appendChild(option);
+            }
+            option.dataset.name = keywordSet.name;
+            option.dataset.keywords = keywordSet.keywords;
+            option.dataset.default = keywordSet.is_default ? "1" : "0";
+            option.textContent = keywordSet.name + (keywordSet.is_default ? " *" : "");
+            keywordSetSelect.value = String(keywordSet.id);
+            markDefaultKeywordSet(keywordSet.id, keywordSet.is_default);
+            updateKeywordSetDefaultState();
+        }
+
+        function keywordSetFormData(name) {
+            const data = new FormData();
+            data.append("name", name);
+            data.append("keywords", keywordsInput.value);
+            if (keywordSetDefault.checked) {
+                data.append("is_default", "1");
+            }
+            return data;
+        }
+
+        function renderSource(source) {
+            const row = document.createElement("div");
+            row.className = "rss-source-row" + (source.is_active ? "" : " inactive");
+            row.dataset.sourceId = source.id;
+            row.dataset.name = source.name;
+            row.dataset.feedUrl = source.feed_url;
+            row.dataset.siteUrl = source.site_url || "";
+            row.dataset.isActive = source.is_active ? "1" : "0";
+            row.innerHTML = [
+                '<a class="rss-source-link" href="' + journalUrl + '?source=' + source.id + (sourceQuery ? '&' + sourceQuery : '') + '" title=""><span class="rss-source-title"></span><span class="rss-source-new-count" title="Новин цієї стрічки у журналі">0</span></a>',
+                '<button class="rss-icon-btn rss-edit-source" type="button" title="Редагувати">✎</button>',
+                '<button class="rss-icon-btn rss-toggle-source" type="button" title=""></button>',
+                '<button class="rss-icon-btn rss-delete-source" type="button" title="Видалити">🗑</button>'
+            ].join("");
+            updateSourceRow(row, source);
+            return row;
+        }
+
+        function updateSourceRow(row, source) {
+            row.dataset.name = source.name;
+            row.dataset.feedUrl = source.feed_url;
+            row.dataset.siteUrl = source.site_url || "";
+            row.dataset.isActive = source.is_active ? "1" : "0";
+            row.classList.toggle("inactive", !source.is_active);
+            const link = row.querySelector(".rss-source-link");
+            const title = row.querySelector(".rss-source-title");
+            const count = row.querySelector(".rss-source-new-count");
+            title.textContent = source.name;
+            count.textContent = String(source.item_count || 0);
+            link.title = source.feed_url;
+            link.href = journalUrl + "?source=" + source.id + (sourceQuery ? "&" + sourceQuery : "");
+            link.classList.toggle("active", selectedSourceId === String(source.id));
+            const toggleButton = row.querySelector(".rss-toggle-source");
+            toggleButton.textContent = source.is_active ? "●" : "○";
+            toggleButton.title = source.is_active ? "Вимкнути" : "Увімкнути";
+        }
+
+        function updateSourceCounts(sourceCounts) {
+            Object.entries(sourceCounts || {}).forEach(function (entry) {
+                const row = sourceList.querySelector('[data-source-id="' + entry[0] + '"]');
+                const count = row ? row.querySelector(".rss-source-new-count") : null;
+                if (count) {
+                    count.textContent = String(entry[1] || 0);
+                }
+            });
+        }
+
+        function openForm(row) {
+            clearError();
+            const isEdit = Boolean(row);
+            document.getElementById("rss-source-modal-title").textContent = isEdit ? "Редагувати RSS" : "Додати RSS";
+            document.getElementById("rss-source-id").value = isEdit ? row.dataset.sourceId : "";
+            document.getElementById("rss-source-name").value = isEdit ? row.dataset.name : "";
+            document.getElementById("rss-source-feed-url").value = isEdit ? row.dataset.feedUrl : "";
+            document.getElementById("rss-source-site-url").value = isEdit ? row.dataset.siteUrl : "";
+            if (sourceModal) {
+                sourceModal.show();
+            }
+        }
+
+        document.getElementById("rss-add-button").addEventListener("click", function () {
+            openForm(null);
+        });
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            clearError();
+            const id = document.getElementById("rss-source-id").value;
+            const url = id ? sourceUrl(updateUrlTemplate, id) : createUrl;
+            request(url, {body: new FormData(form)})
+                .then(function (data) {
+                    let row = id ? sourceList.querySelector('[data-source-id="' + id + '"]') : null;
+                    if (row) {
+                        updateSourceRow(row, data.source);
+                    } else {
+                        const emptyMessage = document.getElementById("rss-empty-message");
+                        if (emptyMessage) {
+                            emptyMessage.remove();
+                        }
+                        sourceList.appendChild(renderSource(data.source));
+                    }
+                    if (sourceModal) {
+                        sourceModal.hide();
+                    }
+                    form.reset();
+                })
+                .catch(function (error) {
+                    showError(error.message);
+                });
+        });
+
+        sourceList.addEventListener("click", function (event) {
+            const row = event.target.closest(".rss-source-row");
+            if (!row) {
+                return;
+            }
+            if (event.target.closest(".rss-edit-source")) {
+                openForm(row);
+            }
+            if (event.target.closest(".rss-toggle-source")) {
+                request(sourceUrl(toggleUrlTemplate, row.dataset.sourceId))
+                    .then(function (data) { updateSourceRow(row, data.source); })
+                    .catch(function (error) { alert(error.message); });
+            }
+            if (event.target.closest(".rss-delete-source")) {
+                if (!confirm("Видалити це RSS-джерело?")) {
+                    return;
+                }
+                request(sourceUrl(deleteUrlTemplate, row.dataset.sourceId))
+                    .then(function () {
+                        const removedSelected = selectedSourceId === row.dataset.sourceId;
+                        row.remove();
+                        if (!sourceList.children.length) {
+                            const empty = document.createElement("div");
+                            empty.className = "text-muted small p-2";
+                            empty.id = "rss-empty-message";
+                            empty.textContent = "RSS-джерела ще не додані.";
+                            sourceList.appendChild(empty);
+                        }
+                        if (removedSelected) {
+                            window.location.href = journalUrl + (sourceQuery ? "?" + sourceQuery : "");
+                        }
+                    })
+                    .catch(function (error) { alert(error.message); });
+            }
+        });
+
+        document.getElementById("rss-import-button").addEventListener("click", function () {
+            document.getElementById("rss-import-file").click();
+        });
+
+        document.getElementById("rss-import-file").addEventListener("change", function () {
+            if (!this.files.length) {
+                return;
+            }
+            const data = new FormData(document.getElementById("rss-import-form"));
+            request(importUrl, {body: data})
+                .then(function (result) {
+                    alert("Додано: " + result.added + "\nПропущено дублікатів: " + result.skipped + "\nПомилки: " + result.errors);
+                    window.location.reload();
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        function readStoredRefreshProgress() {
+            try {
+                return JSON.parse(sessionStorage.getItem(refreshProgressStoreKey) || "null");
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function storeRefreshProgress(status) {
+            if (status && status.state === "running") {
+                sessionStorage.setItem(refreshProgressStoreKey, JSON.stringify(status));
+            }
+        }
+
+        function clearRefreshProgress() {
+            sessionStorage.removeItem(refreshProgressStoreKey);
+        }
+
+        function formatCountdown(seconds) {
+            const safeSeconds = Math.max(0, Number(seconds || 0));
+            const minutes = Math.floor(safeSeconds / 60);
+            const rest = safeSeconds % 60;
+            return String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
+        }
+
+        function updateAutoRefreshTimerText() {
+            if (!autoRefreshTimer || !autoRefreshCountdown) {
+                return;
+            }
+            if (autoRefreshStatus.state === "running") {
+                autoRefreshTimer.firstChild.textContent = "Парсинг виконується";
+                autoRefreshCountdown.textContent = "";
+                return;
+            }
+            if (!autoRefreshDeadline) {
+                autoRefreshTimer.firstChild.textContent = "Наступний парсинг через: ";
+                autoRefreshCountdown.textContent = "--:--";
+                return;
+            }
+            const secondsLeft = Math.max(0, Math.ceil((autoRefreshDeadline - Date.now()) / 1000));
+            autoRefreshTimer.firstChild.textContent = secondsLeft > 0
+                ? "Наступний парсинг через: "
+                : "Очікується запуск планувальника: ";
+            autoRefreshCountdown.textContent = formatCountdown(secondsLeft);
+        }
+
+        function updateScanSummary(status) {
+            updateSourceCounts((status || {}).source_counts);
+            const summary = (status || {}).scan_summary || {};
+            if (scanItemCount && Object.prototype.hasOwnProperty.call(summary, "item_count")) {
+                scanItemCount.textContent = String(summary.item_count || 0);
+            }
+            if (scanLastAt && summary.last_scan_display) {
+                scanLastAt.textContent = summary.last_scan_display;
+            }
+            if (scanAdded) {
+                scanAdded.textContent = String(
+                    Object.prototype.hasOwnProperty.call(summary, "added") ? summary.added : ((status || {}).added || 0)
+                );
+            }
+            if (scanOldDeleted) {
+                scanOldDeleted.textContent = String(
+                    Object.prototype.hasOwnProperty.call(summary, "old_deleted") ? summary.old_deleted : ((status || {}).old_deleted || 0)
+                );
+            }
+        }
+
+        function applyAutoRefreshStatus(status) {
+            autoRefreshStatus = Object.assign({}, status || {});
+            updateScanSummary(autoRefreshStatus);
+            const secondsToNext = Number(autoRefreshStatus.seconds_to_next_refresh || 0);
+            autoRefreshDeadline = Number.isFinite(secondsToNext) ? Date.now() + secondsToNext * 1000 : null;
+            updateAutoRefreshTimerText();
+            if (autoRefreshStatus.state === "running") {
+                updateRefreshProgress(autoRefreshStatus);
+            }
+        }
+
+        function stableRefreshStatus(status) {
+            const incoming = Object.assign({}, status || {});
+            const stored = readStoredRefreshProgress();
+            if (!stored || stored.state !== "running" || incoming.state !== "running") {
+                return incoming;
+            }
+            const incomingCurrent = Number(incoming.current || 0);
+            const storedCurrent = Number(stored.current || 0);
+            const incomingTotal = Number(incoming.total || 0);
+            const storedTotal = Number(stored.total || 0);
+            if (storedCurrent > 0 && incomingCurrent === 0) {
+                return stored;
+            }
+            if (storedCurrent > incomingCurrent && (!incomingTotal || incomingTotal <= storedTotal)) {
+                return stored;
+            }
+            if (!incoming.message && stored.message) {
+                incoming.message = stored.message;
+            }
+            return incoming;
+        }
+
+        function updateRefreshProgress(status) {
+            status = stableRefreshStatus(status);
+            updateScanSummary(status);
+            const progress = document.getElementById("rss-refresh-progress");
+            const text = document.getElementById("rss-refresh-progress-text");
+            const bar = document.getElementById("rss-refresh-progress-bar");
+            const current = Number(status.current || 0);
+            const total = Number(status.total || 0);
+            const percent = total > 0
+                ? Math.min(100, Math.max(0, Number(status.progress_percent || Math.round((current / total) * 100))))
+                : (status.state === "done" ? 100 : 0);
+            const remaining = total > 0
+                ? Math.max(0, Number(Object.prototype.hasOwnProperty.call(status, "remaining") ? status.remaining : (total - current)))
+                : 0;
+            const displayCurrent = status.state === "done" && total > 0 ? total : current;
+            const message = status.message || (readStoredRefreshProgress() || {}).message || "RSS-оновлення виконується...";
+            progress.classList.remove("d-none");
+            text.textContent = message
+                + (total > 0 ? " · " + displayCurrent + " із " + total + " · залишилось: " + remaining + " · " + percent + "%" : "");
+            bar.style.width = percent + "%";
+            bar.setAttribute("aria-valuenow", String(percent));
+            bar.classList.toggle("progress-bar-animated", status.state === "running");
+            bar.classList.toggle("progress-bar-striped", status.state === "running");
+            bar.classList.toggle("bg-success", status.state === "done");
+            bar.classList.toggle("bg-danger", status.state === "error");
+            if (status.state === "running") {
+                storeRefreshProgress(Object.assign({}, status, {message: message}));
+            }
+            if (status.state === "done" || status.state === "error") {
+                clearRefreshProgress();
+            }
+        }
+
+        function maybeReloadAfterRefreshBatch(status) {
+            if (rssAiSelecting || rssClearingSelection) {
+                return false;
+            }
+            const rssCurrent = Number(status.rss_current || 0);
+            const rssTotal = Number(status.rss_total || 0);
+            if (status.state !== "running" || !rssCurrent || !rssTotal || rssCurrent >= rssTotal || rssCurrent % 10 !== 0) {
+                return false;
+            }
+            const reloadKey = "newsRssRefreshBatchReload";
+            if (sessionStorage.getItem(reloadKey) === String(rssCurrent)) {
+                return false;
+            }
+            sessionStorage.setItem(reloadKey, String(rssCurrent));
+            window.location.reload();
+            return true;
+        }
+
+        function setRefreshButtonRunning(button, isRunning, runningText) {
+            if (!button.dataset.defaultText) {
+                button.dataset.defaultText = button.textContent;
+            }
+            button.disabled = isRunning;
+            button.textContent = isRunning ? (runningText || "Йде завантаження...") : button.dataset.defaultText;
+        }
+
+        function pollRefreshStatus(button, attempts) {
+            attempts = attempts || 0;
+            fetch(refreshStatusUrl, {
+                headers: {"X-Requested-With": "XMLHttpRequest"},
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (result) {
+                    const status = result.status || {};
+                    updateRefreshProgress(status);
+                    if (maybeReloadAfterRefreshBatch(status)) {
+                        return;
+                    }
+                    if (status.state === "done") {
+                        sessionStorage.removeItem("newsRssRefreshBatchReload");
+                        clearRefreshProgress();
+                        if (!rssAiSelecting) {
+                            window.setTimeout(function () { if (!rssAiSelecting) { window.location.reload(); } }, 900);
+                        } else {
+                            setRefreshButtonRunning(button, false);
+                        }
+                        return;
+                    }
+                    if (status.state === "error") {
+                        alert(status.message || "RSS-оновлення завершилось з помилкою.");
+                        clearRefreshProgress();
+                        setRefreshButtonRunning(button, false);
+                        return;
+                    }
+                    if (attempts >= 24 && !rssAiSelecting) {
+                        window.location.reload();
+                        return;
+                    }
+                    window.setTimeout(function () { pollRefreshStatus(button, attempts + 1); }, 2500);
+                })
+                .catch(function () {
+                    if (attempts >= 24 && !rssAiSelecting) {
+                        window.location.reload();
+                        return;
+                    }
+                    window.setTimeout(function () { pollRefreshStatus(button, attempts + 1); }, 2500);
+                });
+        }
+
+        function restoreRefreshButtonState(button) {
+            fetch(refreshStatusUrl, {
+                headers: {"X-Requested-With": "XMLHttpRequest"},
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (result) {
+                    const status = result.status || {};
+                    if (status.state !== "running") {
+                        clearRefreshProgress();
+                        setRefreshButtonRunning(button, false);
+                        return;
+                    }
+                    setRefreshButtonRunning(button, true);
+                    updateRefreshProgress(status);
+                    if (maybeReloadAfterRefreshBatch(status)) {
+                        return;
+                    }
+                    pollRefreshStatus(button, 0);
+                })
+                .catch(function () {
+                    setRefreshButtonRunning(button, false);
+                });
+        }
+
+        const refreshButton = document.getElementById("rss-refresh-button");
+        if (refreshButton) {
+            refreshButton.addEventListener("click", function () {
+                const button = this;
+                sessionStorage.removeItem("newsRssRefreshBatchReload");
+                clearRefreshProgress();
+                setRefreshButtonRunning(button, true, "Йде завантаження...");
+                request(refreshStartUrl)
+                    .then(function (result) {
+                        const status = result.status || {};
+                        updateRefreshProgress(status);
+                        if (maybeReloadAfterRefreshBatch(status)) {
+                            return;
+                        }
+                        pollRefreshStatus(button, 0);
+                    })
+                    .catch(function (error) {
+                        alert(error.message);
+                        setRefreshButtonRunning(button, false);
+                    });
+            });
+            restoreRefreshButtonState(refreshButton);
+        }
+
+        function pollAutoRefreshStatus() {
+            fetch(refreshStatusUrl, {
+                headers: {"X-Requested-With": "XMLHttpRequest"},
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (result) {
+                    const status = result.status || {};
+                    applyAutoRefreshStatus(status);
+                    window.setTimeout(pollAutoRefreshStatus, status.state === "running" ? 2500 : 30000);
+                })
+                .catch(function () {
+                    window.setTimeout(pollAutoRefreshStatus, 30000);
+                });
+        }
+
+        window.setInterval(updateAutoRefreshTimerText, 1000);
+        pollAutoRefreshStatus();
+
+        document.getElementById("rss-delete-duplicates-button").addEventListener("click", function () {
+            if (!confirm("Видалити дублі RSS-новин за першими 50 символами заголовку?")) {
+                return;
+            }
+            request(deleteDuplicatesUrl)
+                .then(function (result) {
+                    (result.deleted_ids || []).forEach(function (itemId) {
+                        const item = document.querySelector('.rss-item[data-item-id="' + itemId + '"]');
+                        if (item) {
+                            item.remove();
+                        }
+                    });
+                    updateSourceCounts(result.source_counts);
+                    alert("Видалено дублікатів: " + result.deleted);
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        keywordSetSelect.addEventListener("change", function () {
+            const option = keywordSetSelect.selectedOptions[0];
+            if (option && option.value) {
+                keywordsInput.value = option.dataset.keywords || "";
+            }
+            updateKeywordSetDefaultState();
+        });
+
+        keywordSetDefault.addEventListener("change", function () {
+            const selectedId = keywordSetSelect.value;
+            if (!selectedId || !keywordSetDefault.checked) {
+                return;
+            }
+            const option = keywordSetSelect.selectedOptions[0];
+            request(sourceUrl(keywordSetUpdateUrlTemplate, selectedId), {
+                body: keywordSetFormData(option.dataset.name || option.textContent.replace(" *", "")),
+            })
+                .then(function (result) { upsertKeywordSetOption(result.keyword_set); })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        document.getElementById("rss-keyword-set-save").addEventListener("click", function () {
+            const selectedId = keywordSetSelect.value;
+            if (!selectedId) {
+                alert("Виберіть набір ключових слів.");
+                return;
+            }
+            const option = keywordSetSelect.selectedOptions[0];
+            request(sourceUrl(keywordSetUpdateUrlTemplate, selectedId), {
+                body: keywordSetFormData(option.dataset.name || option.textContent.replace(" *", "")),
+            })
+                .then(function (result) {
+                    upsertKeywordSetOption(result.keyword_set);
+                    alert("Набір збережено.");
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        document.getElementById("rss-keyword-set-create").addEventListener("click", function () {
+            const name = prompt("Назва набору ключових слів");
+            if (!name) {
+                return;
+            }
+            request(keywordSetCreateUrl, {body: keywordSetFormData(name)})
+                .then(function (result) {
+                    upsertKeywordSetOption(result.keyword_set);
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        document.getElementById("rss-keyword-set-rename").addEventListener("click", function () {
+            const selectedId = keywordSetSelect.value;
+            if (!selectedId) {
+                alert("Виберіть набір ключових слів.");
+                return;
+            }
+            const option = keywordSetSelect.selectedOptions[0];
+            const name = prompt("Назва набору ключових слів", option.dataset.name || option.textContent.replace(" *", ""));
+            if (!name) {
+                return;
+            }
+            request(sourceUrl(keywordSetUpdateUrlTemplate, selectedId), {
+                body: keywordSetFormData(name),
+            })
+                .then(function (result) { upsertKeywordSetOption(result.keyword_set); })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        document.getElementById("rss-keyword-set-delete").addEventListener("click", function () {
+            const selectedId = keywordSetSelect.value;
+            if (!selectedId) {
+                alert("Виберіть набір ключових слів.");
+                return;
+            }
+            if (!confirm("Видалити цей набір ключових слів?")) {
+                return;
+            }
+            request(sourceUrl(keywordSetDeleteUrlTemplate, selectedId))
+                .then(function () {
+                    keywordSetSelect.querySelector('option[value="' + selectedId + '"]').remove();
+                    keywordSetSelect.value = "";
+                    updateKeywordSetDefaultState();
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        updateKeywordSetDefaultState();
+
+        function updateSelectedToggle(button, selected) {
+            button.dataset.selected = selected ? "1" : "0";
+            button.textContent = selected ? "1" : "0";
+            button.classList.toggle("active", selected);
+        }
+
+        document.getElementById("rss-ai-select").addEventListener("click", async function () {
+            if (rssAiSelecting) {
+                return;
+            }
+            const button = this;
+            const status = document.getElementById("rss-ai-select-status");
+            const items = Array.from(document.querySelectorAll(".rss-news-panel .rss-item[data-item-id]"));
+            status.classList.remove("d-none", "text-danger");
+            if (!items.length) {
+                status.textContent = "На сторінці немає новин для відбору.";
+                return;
+            }
+            const runId = window.crypto.randomUUID();
+            let processed = 0;
+            let matched = 0;
+            let newlySelected = 0;
+            rssAiSelecting = true;
+            document.getElementById("rss-clear-selection").disabled = true;
+            button.disabled = true;
+            button.setAttribute("aria-busy", "true");
+            button.textContent = "ШІ обробляє…";
+            try {
+                for (let offset = 0; offset < items.length; offset += 50) {
+                    const batch = items.slice(offset, offset + 50);
+                    const data = new FormData();
+                    data.append("selection_run", runId);
+                    batch.forEach(function (item) { data.append("rss_item_ids", item.dataset.itemId); });
+                    status.textContent = "Оброблено " + processed + " із " + items.length + ". Аналізуємо новини "
+                        + (offset + 1) + "–" + (offset + batch.length) + ". Нових відміток: " + newlySelected + ".";
+                    const result = await request(aiSelectUrl, {body: data});
+                    const selected = new Set(result.selected_ids.map(String));
+                    batch.forEach(function (item) {
+                        const toggle = item.querySelector(".rss-selected-toggle");
+                        if (toggle && selected.has(item.dataset.itemId)) {
+                            updateSelectedToggle(toggle, true);
+                        }
+                    });
+                    processed += result.processed;
+                    matched += result.matched;
+                    newlySelected += result.newly_selected;
+                }
+                status.textContent = "Оброблено: " + processed + " із " + items.length + ". За темами: " + matched
+                    + ". Нових відміток: " + newlySelected + ". Попередні відмітки збережено.";
+            } catch (error) {
+                status.classList.add("text-danger");
+                status.textContent = "Оброблено " + processed + " із " + items.length + ". Нових відміток: " + newlySelected
+                    + ". " + (error.message || "Не вдалося виконати відбір. Оновіть сторінку, щоб перевірити відмітки.");
+            } finally {
+                rssAiSelecting = false;
+                document.getElementById("rss-clear-selection").disabled = false;
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                button.textContent = "ШІ: відібрати новини сторінки";
+            }
+        });
+
+        document.querySelectorAll(".rss-selected-toggle").forEach(function (button) {
+            button.addEventListener("click", function () {
+                if (rssClearingSelection || button.disabled) return;
+                const item = button.closest(".rss-item");
+                const nextSelected = button.dataset.selected !== "1";
+                const data = new FormData();
+                data.append("is_selected", nextSelected ? "1" : "0");
+                rssSelectionPending += 1;
+                button.disabled = true;
+                request(sourceUrl(itemSelectUrlTemplate, item.dataset.itemId), {body: data})
+                    .then(function (result) {
+                        updateSelectedToggle(button, result.is_selected);
+                    })
+                    .catch(function (error) {
+                        alert(error.message);
+                    })
+                    .finally(function () {
+                        rssSelectionPending -= 1;
+                        button.disabled = false;
+                    });
+            });
+        });
+
+        function transferToJournal(targetUrl, button) {
+            button.disabled = true;
+            const checkedItems = Array.from(document.querySelectorAll('.rss-selected-toggle[data-selected="1"]'))
+                .map(function (button) { return button.closest(".rss-item").dataset.itemId; });
+            if (!checkedItems.length) {
+                alert("Виберіть новини");
+                button.disabled = false;
+                return;
+            }
+            const data = new FormData();
+            checkedItems.forEach(function (itemId) {
+                data.append("rss_item_ids", itemId);
+            });
+            request(targetUrl, {body: data})
+                .then(function (result) {
+                    alert("Створено: " + result.created + "\nВже існували: " + result.existed + "\nПомилки: " + result.errors);
+                    (result.transferred_ids || []).forEach(function (itemId) {
+                        const item = document.querySelector('.rss-item[data-item-id="' + itemId + '"]');
+                        const button = item ? item.querySelector(".rss-selected-toggle") : null;
+                        if (button) {
+                            updateSelectedToggle(button, false);
+                        }
+                    });
+                })
+                .catch(function (error) { alert(error.message); })
+                .finally(function () { button.disabled = false; });
+        }
+        document.getElementById("rss-transfer-selected").addEventListener("click", function () { transferToJournal(transferSelectedUrl, this); });
+        document.getElementById("rss-transfer-presentations").addEventListener("click", function () { transferToJournal("{% url 'news:rss_transfer_to_presentations' %}", this); });
+
+        document.getElementById("rss-clear-items").addEventListener("click", function () {
+            if (!confirm("Очистити список RSS-новин?")) {
+                return;
+            }
+            request(clearItemsUrl)
+                .then(function (result) {
+                    document.querySelectorAll('.rss-item .rss-selected-toggle[data-selected="0"]').forEach(function (button) {
+                        const item = button.closest(".rss-item");
+                        item.remove();
+                    });
+                    updateSourceCounts(result.source_counts);
+                    alert("Видалено: " + result.deleted);
+                })
+                .catch(function (error) { alert(error.message); });
+        });
+
+        document.querySelectorAll(".rss-translate-title").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const item = button.closest(".rss-item");
+                const title = item ? item.querySelector(".rss-item-title") : null;
+                if (!item || !title) {
+                    return;
+                }
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "…";
+                request(sourceUrl(translateTitleUrlTemplate, item.dataset.itemId))
+                    .then(function (result) {
+                        title.textContent = result.title || title.textContent;
+                        button.title = result.message || "Заголовок перекладено.";
+                    })
+                    .catch(function (error) {
+                        alert(error.message);
+                    })
+                    .finally(function () {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    });
+            });
+        });
+
+        document.getElementById("rss-clear-selection").addEventListener("click", async function () {
+            const status = document.getElementById("rss-ai-select-status");
+            status.classList.remove("d-none", "text-danger");
+            if (rssClearingSelection || rssAiSelecting || rssSelectionPending) {
+                status.textContent = "Дочекайтеся завершення поточної зміни позначок.";
+                return;
+            }
+            const button = this;
+            const controls = Array.from(document.querySelectorAll(
+                ".rss-selected-toggle, #rss-ai-select, #rss-transfer-selected, #rss-transfer-presentations, #rss-clear-items"
+            )).map(function (control) { return [control, control.disabled]; });
+            rssClearingSelection = true;
+            button.disabled = true;
+            button.setAttribute("aria-busy", "true");
+            controls.forEach(function ([control]) { control.disabled = true; });
+            try {
+                const result = await request(clearSelectionUrl);
+                document.querySelectorAll(".rss-selected-toggle").forEach(function (toggle) {
+                    updateSelectedToggle(toggle, false);
+                });
+                status.textContent = "Знято позначок: " + result.cleared + ".";
+            } catch (error) {
+                status.classList.add("text-danger");
+                status.textContent = error.message || "Не вдалося зняти позначки.";
+            } finally {
+                rssClearingSelection = false;
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                controls.forEach(function ([control, disabled]) { control.disabled = disabled; });
+            }
+        });
+
+        const layout = document.querySelector(".rss-layout");
+        const resizer = document.getElementById("rss-resizer");
+        const storedWidth = localStorage.getItem("newsRssLeftWidth");
+        if (storedWidth) {
+            layout.style.setProperty("--rss-left-width", storedWidth);
+        }
+        let resizing = false;
+        resizer.addEventListener("mousedown", function (event) {
+            resizing = true;
+            resizer.classList.add("dragging");
+            event.preventDefault();
+        });
+        document.addEventListener("mousemove", function (event) {
+            if (!resizing || window.matchMedia("(max-width: 767.98px)").matches) {
+                return;
+            }
+            const rect = layout.getBoundingClientRect();
+            const minLeft = 220;
+            const minRight = 320;
+            const maxLeft = Math.max(minLeft, rect.width - minRight - 24);
+            const leftWidth = Math.min(Math.max(event.clientX - rect.left, minLeft), maxLeft);
+            const cssWidth = leftWidth + "px";
+            layout.style.setProperty("--rss-left-width", cssWidth);
+            localStorage.setItem("newsRssLeftWidth", cssWidth);
+        });
+        document.addEventListener("mouseup", function () {
+            resizing = false;
+            resizer.classList.remove("dragging");
+        });
+    })();
+</script>
+{% endblock scripts %}

@@ -1,0 +1,93 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static '/css/bootstrap/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static '/css/my_css.css' %}">
+{% endblock css %}
+
+{% block content %}
+<section>
+    <div class="container">
+        <div class="row mt-1">
+            <div class="col-lg-2"></div>
+            <div class="col-lg-10">
+                <div class="row">
+                    <div class="container mt-5">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="bg-white p-4 mb-4 mx-2 rounded custom-shadow">
+                                    <h3 class="text-center mb-4">Профіль користувача</h3>
+                                    <form action="{% url 'user:profile' %}" method="post" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3 text-center">
+                                                {% if user.image %}
+                                                    <img src="{{ user.image.url }}" alt="Аватар" class="img-fluid" style="max-width: 150px;">
+                                                {% else %}
+                                                    <img src="{% static "/images/baseavatar.jpg" %}" alt="Аватар" class="img-fluid" style="max-width: 150px;">
+                                                {% endif %}
+                                                <input type="file" class="form-control mt-3" id="id_image" name="image" accept="image/*">
+                                                {% if form.image.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.image.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-12 mb-3">
+                                                <label for="id_first_name" class="form-label">Ім'я*</label>
+                                                <input type="text" class="form-control" id="id_first_name" name="first_name" value="{{ form.first_name.value }}" required>
+                                                {% if form.first_name.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.first_name.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-12 mb-3">
+                                                <label for="id_last_name" class="form-label">Прізвище*</label>
+                                                <input type="text" class="form-control" id="id_last_name" name="last_name" value="{{ form.last_name.value }}" required>
+                                                {% if form.last_name.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.last_name.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-12 mb-3">
+                                                <label for="id_username" class="form-label">Ім'я користувача*</label>
+                                                <input type="text" class="form-control" id="id_username" name="username" value="{{ form.username.value }}" required>
+                                                {% if form.username.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.username.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-12 mb-3">
+                                                <label for="id_email" class="form-label">Email*</label>
+                                                <input type="email" class="form-control" id="id_email" name="email" value="{{ form.email.value }}" required>
+                                                {% if form.email.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.email.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-12 mb-3">
+                                                <label for="id_inn" class="form-label">ІПН</label>
+                                                <input type="text" class="form-control" id="id_inn" name="inn" value="{{ form.inn.value|default_if_none:'' }}">
+                                                {% if form.inn.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.inn.errors }}</div>{% endif %}
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-dark">Зберегти</button>
+                                        <a class="btn btn-dark" href="{% url 'core:cabinet' %}">Вихід</a>
+                                    </form>
+                                </div>
+                                <div class="bg-white p-4 mb-4 mx-2 rounded custom-shadow" id="profile-password-change">
+                                    <h3 class="h5 mb-3">Змінити пароль</h3>
+                                    <p class="text-muted">Посилання підтвердження надійде на збережений email:
+                                        <strong>{{ user.email|default:"не вказано" }}</strong>.
+                                        Якщо змінюєте email, спочатку збережіть профіль.</p>
+                                    <p class="text-muted">Після переходу з листа введіть новий пароль двічі. До цього поточний пароль залишається чинним.</p>
+                                    {% if password_change_error %}<div class="alert alert-danger" role="alert">{{ password_change_error }}</div>{% endif %}
+                                    {% if user.has_usable_password %}
+                                        <form action="{% url 'user:profile_password_request' %}" method="post">
+                                            {% csrf_token %}
+                                            {% if password_change_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ password_change_form.non_field_errors }}</div>{% endif %}
+                                            <div class="mb-3">
+                                                <label class="form-label" for="{{ password_change_form.old_password.id_for_label }}">Поточний пароль</label>
+                                                {{ password_change_form.old_password }}
+                                                {% if password_change_form.old_password.errors %}<div class="text-danger mt-2">{{ password_change_form.old_password.errors }}</div>{% endif %}
+                                            </div>
+                                            <button type="submit" class="btn btn-dark">Надіслати підтвердження на email</button>
+                                        </form>
+                                    {% else %}
+                                        <p class="text-muted mb-0">У цьому обліковому записі не встановлено пароль. Використовуйте свій звичний спосіб входу.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

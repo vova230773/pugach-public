@@ -1,0 +1,47 @@
+{% extends "base2.html" %}
+
+{% block title %}{{ metadata.synonym|default:metadata.identifier }}{% endblock title %}
+
+{% block content %}
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h5 mb-0">{{ metadata.synonym|default:metadata.identifier }}</h1>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'enterprise:journals_index' %}">Журнали</a>
+    </div>
+    <dl class="row border bg-light p-3">
+        <dt class="col-sm-3">Номер</dt>
+        <dd class="col-sm-9">{{ instance.number }}</dd>
+        <dt class="col-sm-3">Дата</dt>
+        <dd class="col-sm-9">{{ instance.date }}</dd>
+        <dt class="col-sm-3">Проведений</dt>
+        <dd class="col-sm-9">{% if instance.posted %}Так{% else %}Ні{% endif %}</dd>
+    </dl>
+    {% if form_fields %}
+        <form method="post" class="border bg-light p-3">
+            {% csrf_token %}
+            {% for item in form_fields %}
+                <div class="row mb-2 align-items-center">
+                    <label class="col-sm-3 col-form-label" for="field-{{ item.field.identifier }}">
+                        {{ item.field.synonym|default:item.field.identifier }}
+                    </label>
+                    <div class="col-sm-9">
+                        {% if item.field.data_type == "enum" %}
+                            <select class="form-select" id="field-{{ item.field.identifier }}" name="{{ item.field.identifier }}">
+                                <option value=""></option>
+                                {% for choice in item.choices %}
+                                    <option value="{{ choice.0 }}"{% if choice.0 == item.value %} selected{% endif %}>{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input class="form-control" id="field-{{ item.field.identifier }}" name="{{ item.field.identifier }}" value="{{ item.value }}">
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary btn-sm">Записати</button>
+            </div>
+        </form>
+    {% endif %}
+</main>
+{% endblock content %}

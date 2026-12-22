@@ -1,0 +1,5 @@
+{% extends "base2.html" %}
+{% block content %}<div class="container py-5">
+{% if valid %}<h1>Підтвердження email</h1><form method="post">{% csrf_token %}<button class="btn btn-primary">Підтвердити реєстрацію</button></form>
+{% else %}<p>Посилання недійсне або строк його дії минув. Поверніться на сторінку очікування та надішліть лист повторно.</p>{% endif %}
+</div>{% endblock %}

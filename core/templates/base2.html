@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Новини{% endblock title %}</title>
+    <link rel="icon" href="{% static 'branding/pugach/favicon.png' %}?v=20261213" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'branding/pugach/favicon.png' %}?v=20261213">
+    <meta name="theme-color" content="#81856c">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/mycss3.css' %}">
+    <link rel="stylesheet" href="{% static 'css/resizable-tables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/file-input-uk.css' %}">
+    <style>
+        .navbar-brand2 img {
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand2:hover img {
+            transform: scale(1.2);
+        }
+    </style>
+    {% block css %}{% endblock css %}
+    <link rel="stylesheet" href="{% static 'css/pugach-theme.css' %}?v=20261213d">
+</head>
+
+<body class="pugach-theme">
+    <header>
+        <nav class="navbar navbar-expand-lg bg-light">
+            <div class="container-fluid">
+                <a class="navbar-brand pugach-home-link" href="{% url 'core:cabinet' %}" aria-label="На головну">
+                    <img src="{% static 'branding/pugach/favicon.png' %}" alt="Пугач" width="44" height="44">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                    <ul class="navbar-nav">
+                        {% if perms.news.can_use_news_journal %}
+                                                <li class="nav-item">
+                            <a class="nav-link mx-3" href="{% url 'news:journal' %}">Журнал</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link mx-3" href="{% url 'news:rss_journal' %}">RSS-новини</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link mx-3" href="{% url 'news:telegram_journal' %}">Telegram-новини</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link mx-3" href="{% url 'news:presentation_journal' %}">Презентації</a>
+                        </li>
+                        {% endif %}
+                        {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link mx-3" href="{% url 'ai_settings:index' %}">Налаштування ШІ</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                {% if user.is_authenticated %}
+                <a class="nav-link mx-3" href="{% url 'user:profile' %}">{{ user }}</a>
+                <a class="btn btn-dark mx-3" href="/logout">Вихід</a>
+                {% else %}
+                <a class="btn btn-dark mx-3" href="{% url 'user:login' %}">Вхід</a>
+                {% endif %}
+
+            </div>
+            <ul class="navbar-nav px-1">
+                <li class="nav-item text-nowrap">
+                    {% include "notifications2.html" %}
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <section>
+        {% block content %}{% endblock content %}
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
+    </script>
+    <script src="{% static 'js/jquery/jquery-3.7.0.min.js' %}"></script>
+    <script src="{% static 'js/jquery-ajax.js' %}"></script>
+    <script src="{% static 'js/resizable-tables.js' %}"></script>
+    <script src="{% static 'js/file-input-uk.js' %}"></script>
+    {% block scripts %}{% endblock scripts %}
+</body>
+
+</html>

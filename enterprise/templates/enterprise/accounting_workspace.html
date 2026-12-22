@@ -1,0 +1,26 @@
+{% extends "base2.html" %}
+
+{% block title %}Бухгалтерія{% endblock title %}
+
+{% block content %}
+<main class="container py-4">
+    <div class="border bg-light p-4 rounded">
+        <p class="mb-0">Підприємство - {{ request.user }} - {{ selected_base.display_name }}</p>
+        <div class="mt-3">
+            <a class="btn btn-primary" href="{% url 'enterprise:journals_index' %}">Журнали</a>
+        </div>
+    </div>
+    {% if journals %}
+        <section class="mt-4">
+            <h1 class="h5">Журнали</h1>
+            <ul class="list-group">
+                {% for journal in journals %}
+                    <li class="list-group-item">
+                        <a href="{% url 'enterprise:journal_runtime' journal.identifier %}">{{ journal.synonym|default:journal.identifier }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+</main>
+{% endblock content %}

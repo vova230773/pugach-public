@@ -1,0 +1,17 @@
+{% load static %}
+<div class="d-flex align-items-center gap-3 my-4">
+    <hr class="flex-grow-1 m-0">
+    <span class="small text-muted">або</span>
+    <hr class="flex-grow-1 m-0">
+</div>
+{% if google_oauth_configured %}
+    <a href="{% url 'social:begin' 'google-oauth2' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}"
+       class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2">
+        <img src="{% static 'icons/google.svg' %}" alt="" width="20" height="20">
+        Продовжити через Google
+    </a>
+{% else %}
+    <div class="alert alert-light border small mb-0">
+        Вхід через Google тимчасово недоступний: адміністратор ще не налаштував Google OAuth.
+    </div>
+{% endif %}

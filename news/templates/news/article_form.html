@@ -1,0 +1,1234 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/file-input-uk.css' %}">
+{% if is_presentation %}<style>.news-edit-main-column .card {border-top:5px solid #7651b5!important;} .news-form-field {background:#faf7ff!important;} </style>{% endif %}
+<style>
+    .news-source-preview {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        max-width: 100%;
+        margin-top: 10px;
+        padding: 7px 11px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+    .news-source-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+    .news-source-tools .news-source-preview {
+        margin-top: 0;
+    }
+
+    .news-source-preview:hover {
+        border-color: #0d6efd;
+        background: #f8fbff;
+    }
+
+    .news-source-preview__icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        object-fit: contain;
+    }
+
+    .news-source-preview__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .news-form-field {
+        padding: 16px;
+        border: 1px solid #e2e6ea;
+        border-left: 4px solid #adb5bd;
+        border-radius: 10px;
+        background: #f8f9fa;
+    }
+
+    .news-form-field--source {
+        border-left-color: #0d6efd;
+        background: #f3f8ff;
+    }
+
+    .news-form-field .form-label {
+        margin-bottom: 8px;
+        color: #343a40;
+        font-weight: 600;
+    }
+
+    .news-field-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .news-field-heading .form-label {
+        margin-bottom: 0;
+    }
+    .news-field-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .news-icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+    }
+
+    .news-below-field-tools {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 6px;
+    }
+
+    .copy-news-field-button.is-copied {
+        color: #198754;
+        border-color: #198754;
+        background: #e9f7ef;
+    }
+
+    .news-form-field .form-control {
+        background: #fff;
+    }
+
+    .news-form-field .form-control.news-paragraph-summary-too-long {
+        background: #fff1f3;
+        border-color: #f3b7c0;
+    }
+
+    .news-form-field .form-control:disabled {
+        opacity: 1;
+        color: #212529;
+        background: #eef1f4;
+        cursor: default;
+    }
+
+    .news-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    #id_title,
+    #id_paragraph_summary {
+        font-size: 14pt;
+        font-family: Calibri, Carlito, Arial, sans-serif;
+    }
+
+    .auto-resize-textarea {
+        field-sizing: content;
+        overflow-y: hidden;
+        resize: none;
+    }
+
+    .auto-resize-textarea--compact {
+        min-height: 44px;
+    }
+
+    .auto-resize-textarea--paragraph {
+        min-height: 150px;
+    }
+
+    .auto-resize-textarea--note {
+        min-height: 100px;
+    }
+
+    .news-notes-panel {
+        position: sticky;
+        top: 16px;
+    }
+
+    .news-note {
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .news-note + .news-note {
+        margin-top: 10px;
+    }
+
+    .news-note__text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .news-note__meta {
+        margin-top: 8px;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .news-key-photo {
+        display: none;
+        margin-top: 12px;
+        overflow: hidden;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .news-key-photo__link {
+        display: block;
+        cursor: pointer;
+    }
+
+    .news-key-photo__image {
+        display: block;
+        width: 100%;
+        max-height: 320px;
+        object-fit: contain;
+        background: #f8f9fa;
+    }
+
+    .news-key-photo__caption {
+        padding: 8px 10px;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .news-rss-source-snapshot {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .news-rss-source-snapshot__label {
+        margin-bottom: 6px;
+        color: #495057;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .news-rss-source-snapshot textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    @media (min-width: 992px) {
+        .news-edit-main-column {
+            flex: 0 0 80%;
+            max-width: 80%;
+        }
+
+        .news-edit-notes-column {
+            flex: 0 0 20%;
+            max-width: 20%;
+        }
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+<script src="{% static 'js/file-input-uk.js' %}" defer></script>
+{% if is_presentation %}<div class="container-fluid pt-3"><span class="badge" style="background:#7651b5">Журнал презентацій</span></div>{% endif %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="h4 mb-0">{{ page_title }}</h1>
+        <a href="{% url journal_routes.journal %}" class="btn btn-outline-secondary">До журналу</a>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8 news-edit-main-column">
+            <div class="card shadow-sm">
+                <div class="card-body">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% if card_edit_token %}
+                    <input type="hidden" name="editing_token" value="{{ card_edit_token }}">
+                {% endif %}
+                <div id="news-card-lock-message" class="alert alert-warning{% if not card_lock_message %} d-none{% endif %}" role="alert">{{ card_lock_message }}</div>
+                <fieldset id="news-card-edit-fields"{% if card_lock_message %} disabled{% endif %}>
+                {% if article.is_editing_locked %}
+                    <div class="alert alert-warning">
+                        <strong>🔒 Редагування заблоковано.</strong>
+                        {% if article.locked_by %}
+                            <div class="mt-1">
+                                {{ article.locked_by.get_full_name|default:article.locked_by.username }}
+                                · {{ article.locked_at|date:"d.m.Y H:i" }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="news-form-field{% if field.name == 'original_url' %} news-form-field--source{% endif %} mb-3">
+                        <div class="news-field-heading">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}*{% endif %}</label>
+                            {% if field.name == "paragraph_summary" or field.name == "sentence_summary" or field.name == "title" %}
+                                <div class="news-field-tools" aria-label="Дії з полем {{ field.label }}">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary copy-news-field-button news-icon-button"
+                                            data-copy-target="{{ field.id_for_label }}"
+                                            title="Скопіювати вміст поля"
+                                            aria-label="Скопіювати вміст поля {{ field.label }}">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" focusable="false">
+                                            <path d="M4 1.5A1.5 1.5 0 0 1 5.5 0h5A1.5 1.5 0 0 1 12 1.5V2h.5A1.5 1.5 0 0 1 14 3.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 14.5v-11A1.5 1.5 0 0 1 3.5 2H4v-.5ZM5.5 1a.5.5 0 0 0-.5.5V3h6V1.5a.5.5 0 0 0-.5-.5h-5Zm7 2H12v.5A.5.5 0 0 1 11.5 4h-7A.5.5 0 0 1 4 3.5V3h-.5a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5Z"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary field-undo-button news-icon-button"
+                                            data-undo-target="{{ field.id_for_label }}"
+                                            disabled
+                                            title="Повернути попередній текст"
+                                            aria-label="Повернути попередній текст поля {{ field.label }}">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" focusable="false">
+                                            <path d="M8 3a5 5 0 1 1-4.55 2.93.5.5 0 1 1 .9.44A4 4 0 1 0 8 4H3.7l1.65 1.65a.5.5 0 1 1-.7.7l-2.5-2.5a.5.5 0 0 1 0-.7l2.5-2.5a.5.5 0 1 1 .7.7L3.7 3H8Z"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger field-clear-button news-icon-button"
+                                            data-clear-target="{{ field.id_for_label }}"
+                                            title="Очистити поле"
+                                            aria-label="Очистити поле {{ field.label }}"
+                                            {% if field.field.disabled %}disabled{% endif %}>
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" focusable="false">
+                                            <path d="M2.5 1a.5.5 0 0 0 0 1H3v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2h.5a.5.5 0 0 0 0-1h-3.1a1 1 0 0 0-.9-.6h-3a1 1 0 0 0-.9.6H2.5Zm2.5 1h6v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V2Zm1.5 2.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Zm3 0a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary field-ai-action-button"
+                                            data-field-action="translate"
+                                            data-field-name="{{ field.name }}"
+                                            data-field-target="{{ field.id_for_label }}">
+                                        Перекласти
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-success field-ai-action-button"
+                                            data-field-action="syntax"
+                                            data-field-name="{{ field.name }}"
+                                            data-field-target="{{ field.id_for_label }}">
+                                        Синтаксис
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-warning field-ai-action-button"
+                                            data-field-action="shorten"
+                                            data-field-name="{{ field.name }}"
+                                            data-field-target="{{ field.id_for_label }}">
+                                        Зменшити і переписати
+                                    </button>
+                                    {% if field.name == "paragraph_summary" %}
+                                        <button type="button"
+                                                id="process-paragraph-ai-button"
+                                                class="btn btn-sm btn-outline-primary">
+                                            Обробити ШІ текст
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {{ field }}
+                        {% if field.name == "paragraph_summary" %}
+                            <div class="news-below-field-tools">
+                                <button type="button"
+                                        id="remove-last-paragraph-sentence"
+                                        class="btn btn-sm btn-outline-danger news-icon-button"
+                                        title="Видалити останнє речення"
+                                        aria-label="Видалити останнє речення з поля Короткий опис в абзаці">
+                                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" focusable="false">
+                                        <path d="M6.146 3.146a.5.5 0 0 1 .708 0L11 7.293l4.146-4.147a.5.5 0 0 1 .708.708L11.707 8l4.147 4.146a.5.5 0 0 1-.708.708L11 8.707l-4.146 4.147a.5.5 0 0 1-.708-.708L10.293 8 6.146 3.854a.5.5 0 0 1 0-.708Z"/>
+                                        <path d="M1.683 8.342 5.442 3.4A1 1 0 0 1 6.238 3h6.262a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H6.238a1 1 0 0 1-.796-.4L1.683 7.658a.55.55 0 0 1 0-.684v1.368Zm.802-.342 3.753 4H12.5a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5H6.238L2.485 8Z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% endif %}
+                        {% if field.name == "paragraph_summary" or field.name == "sentence_summary" or field.name == "title" %}
+                            <div class="field-ai-message alert d-none mt-2 mb-0" data-field-message="{{ field.id_for_label }}" role="status"></div>
+                        {% endif %}
+                        {% if field.name == "original_url" %}
+                            <div class="news-source-tools">
+                                <a id="news-source-preview"
+                                   class="news-source-preview"
+                                   href="#"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    <img id="news-source-preview-icon"
+                                         class="news-source-preview__icon"
+                                         src=""
+                                         alt="">
+                                    <span id="news-source-preview-name" class="news-source-preview__name"></span>
+                                </a>
+                                    {% if not article.is_editing_locked and not card_lock_message %}
+                                    <button type="button"
+                                            id="process-source-button"
+                                            class="btn btn-outline-primary"
+                                            disabled>
+                                        обробити ШІ
+                                    </button>
+                                    <button type="button"
+                                            id="final-news-variant-button"
+                                            class="btn btn-outline-success">
+                                        Зробити кінцевий варіант
+                                    </button>
+                                {% endif %}
+                            </div>
+                            <div id="process-source-message" class="alert d-none mt-2 mb-0" role="status"></div>
+                        {% endif %}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="text-danger mt-1">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if article %}
+                    <div class="alert alert-light border">
+                        <div><strong>Створив:</strong> {{ article.created_by.get_full_name|default:article.created_by.username }}</div>
+                        <div><strong>Створено:</strong> {{ article.created_at|date:"d.m.Y H:i" }}</div>
+                        <div><strong>Останнім редагував:</strong> {{ article.updated_by.get_full_name|default:article.updated_by.username }}</div>
+                        <div><strong>Відредаговано:</strong> {{ article.updated_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                {% endif %}
+
+
+                <div id="word-export-message" class="alert d-none" role="status"></div>
+                <div class="news-form-actions">
+                    {% if not article.is_editing_locked and not card_lock_message %}
+                        <button type="submit" class="btn btn-primary">Зберегти</button>
+
+                    {% endif %}
+                    {% if not is_presentation %}<button type="button" id="export-word-button" class="btn btn-outline-dark">
+                        📄 Створити Word
+                    </button>{% endif %}
+                </div>
+                </fieldset>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4 news-edit-notes-column">
+            <div class="card shadow-sm news-notes-panel">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Примітки</h2>
+                    {% if article %}
+                        <form method="post" action="{% url journal_routes.note_create article.pk %}" class="mb-3">
+                            {% csrf_token %}
+                            <label class="form-label visually-hidden" for="{{ note_form.text.id_for_label }}">Примітка</label>
+                            {{ note_form.text }}
+                            <button type="submit" class="btn btn-outline-primary mt-2">Додати примітку</button>
+                        </form>
+
+                        <div class="news-notes-list">
+                            {% for note in article.notes.all %}
+                                <article class="news-note">
+                                    <div class="news-note__text">{{ note.text }}</div>
+                                    <div class="news-note__meta">
+                                        {{ note.author.get_full_name|default:note.author.username }}
+                                        · {{ note.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </article>
+                            {% empty %}
+                                <div class="text-muted">Приміток ще немає.</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-light border mb-0">
+                            Спочатку збережіть новину, після цього можна буде додавати примітки.
+                        </div>
+                    {% endif %}
+
+                    <div id="news-key-photo" class="news-key-photo" aria-live="polite">
+                        <a id="news-key-photo-link"
+                           class="news-key-photo__link"
+                           href="#"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           title="Відкрити новину">
+                            <img id="news-key-photo-image"
+                                 class="news-key-photo__image"
+                                 src=""
+                                 alt="Ключове фото новини"
+                                 loading="lazy">
+                        </a>
+                        <div class="news-key-photo__caption">Ключове фото новини</div>
+                    </div>
+
+                    {% if rss_source_snapshot %}
+                        <div class="news-rss-source-snapshot">
+                            <label class="news-rss-source-snapshot__label" for="rss-source-snapshot-text">
+                                Заголовок і опис після RSS-парсингу{% if rss_source_snapshot.source_name %} · {{ rss_source_snapshot.source_name }}{% endif %}
+                            </label>
+                            <textarea id="rss-source-snapshot-text"
+                                      class="form-control"
+                                      readonly>{{ rss_source_snapshot.text }}</textarea>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const copyButtons = document.querySelectorAll(".copy-news-field-button");
+        if (!copyButtons.length) return;
+
+        const fallbackCopy = (text) => {
+            const temporaryField = document.createElement("textarea");
+            temporaryField.value = text;
+            temporaryField.style.position = "fixed";
+            temporaryField.style.opacity = "0";
+            document.body.appendChild(temporaryField);
+            temporaryField.select();
+            const copied = document.execCommand("copy");
+            temporaryField.remove();
+            if (!copied) throw new Error();
+        };
+
+        copyButtons.forEach((copyButton) => {
+            const originalTitle = copyButton.getAttribute("title") || "Скопіювати вміст поля";
+            copyButton.addEventListener("click", async () => {
+                const field = document.getElementById(copyButton.dataset.copyTarget);
+                const text = field?.value || "";
+                if (!text.trim()) return;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        fallbackCopy(text);
+                    }
+                    copyButton.classList.add("is-copied");
+                    copyButton.setAttribute("title", "Скопійовано");
+                } catch (error) {
+                    copyButton.setAttribute("title", "Не вдалося скопіювати");
+                }
+                window.setTimeout(() => {
+                    copyButton.classList.remove("is-copied");
+                    copyButton.setAttribute("title", originalTitle);
+                }, 1600);
+            });
+        });
+    })();
+</script>
+<script>
+    window.readNewsJsonResponse = async (response) => {
+        const responseText = await response.text();
+        try {
+            return JSON.parse(responseText);
+        } catch (error) {
+            throw new Error(
+                `Сервер повернув неочікувану відповідь (HTTP ${response.status}). ` +
+                "Повторіть спробу або перевірте журнал сервера."
+            );
+        }
+    };
+</script>
+<script>
+    (() => {
+        const photoBlock = document.getElementById("news-key-photo");
+        const photoLink = document.getElementById("news-key-photo-link");
+        const photoImage = document.getElementById("news-key-photo-image");
+        const sourceInput = document.getElementById("id_original_url");
+        const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]');
+        if (!photoBlock || !photoLink || !photoImage || !sourceInput || !csrfToken) return;
+
+        let requestTimer = null;
+        let requestCounter = 0;
+
+        const hidePhoto = () => {
+            photoBlock.style.display = "none";
+            photoLink.href = "#";
+            photoLink.removeAttribute("title");
+            photoImage.removeAttribute("src");
+        };
+
+        const hasValidSourceUrl = () => {
+            try {
+                const url = new URL(sourceInput.value.trim());
+                return ["http:", "https:"].includes(url.protocol);
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const loadPhoto = async () => {
+            const sourceUrl = sourceInput.value.trim();
+            if (!hasValidSourceUrl()) {
+                hidePhoto();
+                return;
+            }
+            const requestId = ++requestCounter;
+            try {
+                const response = await fetch("{% url journal_routes.source_image %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken.value,
+                    },
+                    body: JSON.stringify({original_url: sourceUrl}),
+                });
+                const result = response.ok ? await response.json() : {image_url: ""};
+                if (requestId !== requestCounter) return;
+                if (!result.image_url) {
+                    hidePhoto();
+                    return;
+                }
+                photoLink.href = sourceUrl;
+                photoLink.title = sourceUrl;
+                photoImage.src = result.image_url;
+                photoBlock.style.display = "block";
+            } catch (error) {
+                if (requestId === requestCounter) hidePhoto();
+            }
+        };
+
+        const scheduleLoadPhoto = () => {
+            window.clearTimeout(requestTimer);
+            requestTimer = window.setTimeout(loadPhoto, 500);
+        };
+
+        sourceInput.addEventListener("input", scheduleLoadPhoto);
+        sourceInput.addEventListener("change", loadPhoto);
+        photoImage.addEventListener("error", hidePhoto);
+        loadPhoto();
+    })();
+</script>
+<script>
+    (() => {
+        const exportButton = document.getElementById("export-word-button");
+        const exportMessage = document.getElementById("word-export-message");
+        const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]');
+        const exportFields = {
+            original_url: document.getElementById("id_original_url"),
+            {% if not is_presentation %}country: document.getElementById("id_country"),{% endif %}
+            {% if not is_presentation %}sentence_summary: document.getElementById("id_sentence_summary"),{% endif %}
+            title: document.getElementById("id_title"),
+            paragraph_summary: document.getElementById("id_paragraph_summary"),
+        };
+        if (!exportButton || !exportMessage || !csrfToken) return;
+
+        const showExportMessage = (text, type) => {
+            exportMessage.textContent = text;
+            exportMessage.className = `alert alert-${type}`;
+        };
+
+        exportButton.addEventListener("click", async () => {
+            const originalLabel = exportButton.textContent;
+            exportButton.disabled = true;
+            exportButton.textContent = "Створюємо Word…";
+
+            const formData = new FormData();
+            formData.append("csrfmiddlewaretoken", csrfToken.value);
+            Object.entries(exportFields).forEach(([name, field]) => {
+                formData.append(name, field?.value || "");
+            });
+
+            try {
+                const response = await fetch("{% url 'news:export_word' %}", {
+                    method: "POST",
+                    body: formData,
+                });
+                if (!response.ok) {
+                    throw new Error(`Не вдалося створити Word (HTTP ${response.status}).`);
+                }
+                const documentBlob = await response.blob();
+                const documentUrl = URL.createObjectURL(documentBlob);
+                const downloadLink = document.createElement("a");
+                downloadLink.href = documentUrl;
+                downloadLink.download = "news.docx";
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+                URL.revokeObjectURL(documentUrl);
+                showExportMessage("Файл Word створено з поточних даних форми.", "success");
+            } catch (error) {
+                showExportMessage(error.message, "danger");
+            } finally {
+                exportButton.disabled = false;
+                exportButton.textContent = originalLabel;
+            }
+        });
+    })();
+</script>
+<script>
+    (() => {
+        const sourceInput = document.getElementById("id_original_url");
+        const processButton = document.getElementById("process-source-button");
+        const finalVariantButton = document.getElementById("final-news-variant-button");
+        const paragraphProcessButton = document.getElementById("process-paragraph-ai-button");
+        const processMessage = document.getElementById("process-source-message");
+        const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]');
+        const generatedFields = {
+            {% if not is_presentation %}country: document.getElementById("id_country"),{% endif %}
+            event_time: document.getElementById("id_event_time"),
+            title: document.getElementById("id_title"),
+            {% if not is_presentation %}sentence_summary: document.getElementById("id_sentence_summary"),{% endif %}
+            paragraph_summary: document.getElementById("id_paragraph_summary"),
+        };
+
+        if (!sourceInput || !processButton || !processMessage || !csrfToken) return;
+
+        const hasValidSourceUrl = () => {
+            try {
+                const url = new URL(sourceInput.value.trim());
+                return ['http:', 'https:'].includes(url.protocol);
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const updateProcessButton = () => {
+            const hasEmptyField = Object.values(generatedFields).some(
+                (field) => field && !field.value.trim()
+            );
+            const canExtractCountryFromSummaries = Boolean(
+                generatedFields.country
+                && !generatedFields.country.value.trim()
+                && (
+                    generatedFields.paragraph_summary?.value.trim()
+                    || generatedFields.sentence_summary?.value.trim()
+                )
+            );
+            processButton.disabled = !(hasValidSourceUrl() || canExtractCountryFromSummaries) || !hasEmptyField;
+        };
+
+        const showProcessMessage = (text, type) => {
+            processMessage.textContent = text;
+            processMessage.className = `alert alert-${type} mt-2 mb-0`;
+        };
+
+        const showFinalVariantButton = () => {
+            if (finalVariantButton) finalVariantButton.hidden = false;
+        };
+
+        const showParagraphProcessMessage = (text, type) => {
+            const message = document.querySelector('[data-field-message="id_paragraph_summary"]');
+            if (!message) return;
+            message.textContent = text;
+            message.className = `field-ai-message alert alert-${type} mt-2 mb-0`;
+        };
+
+        const applyGeneratedFields = (fields) => {
+            Object.entries(fields || {}).forEach(([name, value]) => {
+                const field = generatedFields[name];
+                if (field && !field.value.trim()) {
+                    window.rememberNewsFieldPreviousValue?.(field.id, field.value);
+                    field.value = value;
+                    field.dispatchEvent(new Event("input", {bubbles: true}));
+                    field.dispatchEvent(new Event("change", {bubbles: true}));
+                }
+            });
+            if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+        };
+
+        sourceInput.addEventListener("input", updateProcessButton);
+        Object.values(generatedFields).forEach((field) => {
+            field?.addEventListener("input", updateProcessButton);
+        });
+
+        processButton.addEventListener("click", async () => {
+            const originalLabel = processButton.textContent;
+            processButton.disabled = true;
+            processButton.textContent = "Обробляємо…";
+            showProcessMessage("Завантажуємо текст новини та передаємо його ШІ.", "info");
+
+            try {
+                const response = await fetch("{% url journal_routes.process_source %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken.value,
+                    },
+                    body: JSON.stringify({
+                        original_url: sourceInput.value.trim(),
+                        {% if not is_presentation %}country: generatedFields.country?.value || "",{% endif %}
+                        event_time: generatedFields.event_time?.value || "",
+                        title: generatedFields.title?.value || "",
+                        {% if not is_presentation %}sentence_summary: generatedFields.sentence_summary?.value || "",{% endif %}
+                        paragraph_summary: generatedFields.paragraph_summary?.value || "",
+                    }),
+                });
+                const result = await window.readNewsJsonResponse(response);
+                if (!response.ok) throw new Error(result.error || "Не вдалося обробити новину.");
+
+                applyGeneratedFields(result.fields);
+                showFinalVariantButton();
+                showProcessMessage(
+                    result.warning
+                        ? `Поля заповнено, але час події не визначено: ${result.warning}`
+                        : "Порожні поля заповнено, але ще не збережено. Перевірте текст та натисніть «Зберегти».",
+                    result.warning ? "warning" : "success"
+                );
+            } catch (error) {
+                showProcessMessage(error.message, "danger");
+            } finally {
+                processButton.textContent = originalLabel;
+                updateProcessButton();
+            }
+        });
+
+        finalVariantButton?.addEventListener("click", async () => {
+            const titleText = generatedFields.title?.value.trim() || "";
+            const paragraphText = generatedFields.paragraph_summary?.value.trim() || "";
+            if (!titleText || !paragraphText) {
+                showProcessMessage("Заповніть заголовок і короткий опис в абзаці.", "warning");
+                return;
+            }
+
+            const originalLabel = finalVariantButton.textContent;
+            finalVariantButton.disabled = true;
+            finalVariantButton.textContent = "Готуємо фінал…";
+            showProcessMessage("Вибираємо найкращий заголовок і фіналізуємо описи.", "info");
+
+            try {
+                const response = await fetch("{% url journal_routes.final_news_variant %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken.value,
+                    },
+                    body: JSON.stringify({
+                        title: titleText,
+                        {% if not is_presentation %}sentence_summary: generatedFields.sentence_summary?.value || "",{% endif %}
+                        paragraph_summary: paragraphText,
+                    }),
+                });
+                const result = await window.readNewsJsonResponse(response);
+                if (!response.ok) throw new Error(result.error || "Не вдалося зробити кінцевий варіант.");
+
+                Object.entries(result.fields || {}).forEach(([name, value]) => {
+                    const field = generatedFields[name];
+                    if (!field) return;
+                    window.rememberNewsFieldPreviousValue?.(field.id, field.value);
+                    field.value = value || "";
+                    field.dispatchEvent(new Event("input", {bubbles: true}));
+                    field.dispatchEvent(new Event("change", {bubbles: true}));
+                    field.dataset.lastStableValue = field.value || "";
+                });
+                if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+                showProcessMessage("Кінцевий варіант підготовлено, але ще не збережено.", "success");
+            } catch (error) {
+                showProcessMessage(error.message, "danger");
+            } finally {
+                finalVariantButton.disabled = false;
+                finalVariantButton.textContent = originalLabel;
+            }
+        });
+
+        paragraphProcessButton?.addEventListener("click", async () => {
+            const paragraphText = generatedFields.paragraph_summary?.value.trim() || "";
+            if (!paragraphText) {
+                showParagraphProcessMessage("Поле порожнє.", "warning");
+                return;
+            }
+
+            const originalLabel = paragraphProcessButton.textContent;
+            paragraphProcessButton.disabled = true;
+            paragraphProcessButton.textContent = "Обробляємо…";
+            showParagraphProcessMessage("Передаємо текст абзацу ШІ.", "info");
+
+            try {
+                const response = await fetch("{% url journal_routes.process_source %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken.value,
+                    },
+                    body: JSON.stringify({
+                        original_url: sourceInput.value.trim(),
+                        {% if not is_presentation %}country: generatedFields.country?.value || "",{% endif %}
+                        event_time: generatedFields.event_time?.value || "",
+                        title: generatedFields.title?.value || "",
+                        {% if not is_presentation %}sentence_summary: generatedFields.sentence_summary?.value || "",{% endif %}
+                        paragraph_summary: paragraphText,
+                        use_paragraph_text: true,
+                    }),
+                });
+                const result = await window.readNewsJsonResponse(response);
+                if (!response.ok) throw new Error(result.error || "Не вдалося обробити текст.");
+
+                applyGeneratedFields(result.fields);
+                showFinalVariantButton();
+                showParagraphProcessMessage(
+                    result.warning
+                        ? `Поля заповнено, але час події не визначено: ${result.warning}`
+                        : "Порожні поля заповнено з тексту абзацу. Перевірте їх і натисніть «Зберегти».",
+                    result.warning ? "warning" : "success"
+                );
+            } catch (error) {
+                showParagraphProcessMessage(error.message, "danger");
+            } finally {
+                paragraphProcessButton.disabled = false;
+                paragraphProcessButton.textContent = originalLabel;
+            }
+        });
+
+        updateProcessButton();
+    })();
+</script>
+<script>
+    (() => {
+        const autoResizeFields = Array.from(
+            document.querySelectorAll(".auto-resize-textarea")
+        );
+        if (!autoResizeFields.length) return;
+        const paragraphSummaryLimit = 600;
+        const paragraphSummaryField = document.getElementById("id_paragraph_summary");
+
+        const resizeField = (field) => {
+            field.style.height = "auto";
+            field.style.height = `${field.scrollHeight + 2}px`;
+        };
+
+        const updateParagraphSummaryLimit = () => {
+            if (!paragraphSummaryField) return;
+            paragraphSummaryField.classList.toggle(
+                "news-paragraph-summary-too-long",
+                paragraphSummaryField.value.length > paragraphSummaryLimit
+            );
+        };
+
+        const resizeNewsTextareas = () => {
+            autoResizeFields.forEach(resizeField);
+            updateParagraphSummaryLimit();
+        };
+
+        autoResizeFields.forEach((field) => {
+            field.addEventListener("input", () => {
+                resizeField(field);
+                if (field === paragraphSummaryField) updateParagraphSummaryLimit();
+            });
+        });
+        window.addEventListener("load", resizeNewsTextareas);
+        window.addEventListener("resize", resizeNewsTextareas);
+        window.resizeNewsTextareas = resizeNewsTextareas;
+        window.updateParagraphSummaryLimit = updateParagraphSummaryLimit;
+        window.requestAnimationFrame(resizeNewsTextareas);
+    })();
+</script>
+<script>
+    (() => {
+        const urlInput = document.getElementById("id_original_url");
+        const preview = document.getElementById("news-source-preview");
+        const previewIcon = document.getElementById("news-source-preview-icon");
+        const previewName = document.getElementById("news-source-preview-name");
+
+        if (!urlInput || !preview || !previewIcon || !previewName) return;
+
+        const updateSourcePreview = () => {
+            const value = urlInput.value.trim();
+            if (!value) {
+                preview.href = "https://www.google.com/";
+                preview.title = "Відкрити Google";
+                previewName.textContent = "www.google.com";
+                previewIcon.style.display = "none";
+                previewIcon.removeAttribute("src");
+                preview.style.display = "inline-flex";
+                return;
+            }
+            try {
+                const sourceUrl = new URL(value);
+                if (!['http:', 'https:'].includes(sourceUrl.protocol)) throw new Error();
+
+                preview.href = sourceUrl.href;
+                preview.title = sourceUrl.href;
+                previewName.textContent = sourceUrl.hostname;
+                previewIcon.style.display = "block";
+                previewIcon.src = `${sourceUrl.origin}/favicon.ico`;
+                preview.style.display = "inline-flex";
+            } catch (error) {
+                preview.style.display = "none";
+                preview.removeAttribute("title");
+                previewIcon.removeAttribute("src");
+                previewName.textContent = "";
+            }
+        };
+
+        previewIcon.addEventListener("error", () => {
+            previewIcon.style.display = "none";
+        });
+        urlInput.addEventListener("input", updateSourcePreview);
+        urlInput.addEventListener("change", updateSourcePreview);
+        updateSourcePreview();
+    })();
+</script>
+<script>
+    (() => {
+        const aiButtons = document.querySelectorAll(".field-ai-action-button");
+        const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]');
+        if (!aiButtons.length || !csrfToken) return;
+
+        const previousFieldValues = new Map();
+        const undoButtons = document.querySelectorAll(".field-undo-button");
+        const clearButtons = document.querySelectorAll(".field-clear-button");
+        const removeLastSentenceButton = document.getElementById("remove-last-paragraph-sentence");
+
+        window.rememberNewsFieldPreviousValue = (targetId, value) => {
+            if (!targetId) return;
+            previousFieldValues.set(targetId, value || "");
+            const undoButton = document.querySelector(`.field-undo-button[data-undo-target="${targetId}"]`);
+            if (undoButton) undoButton.disabled = false;
+        };
+
+        const dispatchFieldChange = (field) => {
+            field.dispatchEvent(new Event("input", {bubbles: true}));
+            field.dispatchEvent(new Event("change", {bubbles: true}));
+        };
+
+        const rememberManualPreviousValue = (field) => {
+            if (!field || previousFieldValues.has(field.id)) return;
+            const previousValue = field.dataset.lastStableValue ?? field.value;
+            window.rememberNewsFieldPreviousValue(field.id, previousValue);
+        };
+
+        undoButtons.forEach((undoButton) => {
+            undoButton.addEventListener("click", () => {
+                const targetId = undoButton.dataset.undoTarget;
+                const field = document.getElementById(targetId);
+                if (!field || !previousFieldValues.has(targetId)) return;
+                field.value = previousFieldValues.get(targetId);
+                previousFieldValues.delete(targetId);
+                undoButton.disabled = true;
+                field.dataset.lastStableValue = field.value || "";
+                if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+                dispatchFieldChange(field);
+                const message = document.querySelector(`[data-field-message="${targetId}"]`);
+                if (message) {
+                    message.textContent = "Попередній текст повернуто.";
+                    message.className = "field-ai-message alert alert-secondary mt-2 mb-0";
+                }
+            });
+        });
+
+        clearButtons.forEach((clearButton) => {
+            clearButton.addEventListener("click", () => {
+                const targetId = clearButton.dataset.clearTarget;
+                const field = document.getElementById(targetId);
+                if (!field || field.disabled || !field.value) return;
+                window.rememberNewsFieldPreviousValue(targetId, field.value);
+                field.value = "";
+                field.dataset.lastStableValue = "";
+                if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+                dispatchFieldChange(field);
+                const message = document.querySelector(`[data-field-message="${targetId}"]`);
+                if (message) {
+                    message.textContent = "Поле очищено, але зміни ще не збережено.";
+                    message.className = "field-ai-message alert alert-secondary mt-2 mb-0";
+                }
+            });
+        });
+
+        const withoutLastSentence = (value) => {
+            const text = String(value || "").trimEnd();
+            if (!text) return "";
+
+            const lines = text.split(/\r?\n/);
+            const nonEmptyLineIndexes = lines
+                .map((line, index) => line.trim() ? index : -1)
+                .filter((index) => index >= 0);
+            if (nonEmptyLineIndexes.length > 1) {
+                return lines.slice(0, nonEmptyLineIndexes.at(-1)).join("\n").trimEnd();
+            }
+
+            const withoutTrailingPunctuation = text.replace(/[\s.!?…]+$/u, "");
+            const boundaries = Array.from(
+                withoutTrailingPunctuation.matchAll(/[.!?…](?:[»”"')\]]*)\s+/gu)
+            );
+            if (!boundaries.length) return "";
+            const boundary = boundaries.at(-1);
+            return withoutTrailingPunctuation
+                .slice(0, boundary.index + boundary[0].trimEnd().length)
+                .trimEnd();
+        };
+
+        removeLastSentenceButton?.addEventListener("click", () => {
+            const field = document.getElementById("id_paragraph_summary");
+            if (!field || !field.value.trim()) return;
+            window.rememberNewsFieldPreviousValue(field.id, field.value);
+            field.value = withoutLastSentence(field.value);
+            field.dataset.lastStableValue = field.value;
+            if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+            dispatchFieldChange(field);
+            const message = document.querySelector('[data-field-message="id_paragraph_summary"]');
+            if (message) {
+                message.textContent = "Останнє речення видалено. Зміни ще не збережено.";
+                message.className = "field-ai-message alert alert-secondary mt-2 mb-0";
+            }
+        });
+
+        undoButtons.forEach((undoButton) => {
+            const field = document.getElementById(undoButton.dataset.undoTarget);
+            if (!field) return;
+            field.dataset.lastStableValue = field.value || "";
+            field.addEventListener("focus", () => {
+                if (!previousFieldValues.has(field.id)) {
+                    field.dataset.lastStableValue = field.value || "";
+                }
+            });
+            field.addEventListener("beforeinput", () => rememberManualPreviousValue(field));
+            field.addEventListener("paste", () => rememberManualPreviousValue(field));
+            field.addEventListener("change", () => {
+                if (field.value !== (field.dataset.lastStableValue || "")) {
+                    rememberManualPreviousValue(field);
+                }
+            });
+        });
+
+        const actionLabels = {
+            translate: "Перекласти",
+            syntax: "Синтаксис",
+            shorten: "Зменшити і переписати",
+        };
+        const progressLabels = {
+            translate: "Перекладаємо…",
+            syntax: "Перевіряємо…",
+            shorten: "Скорочуємо…",
+        };
+        const successMessages = {
+            translate: "Текст перекладено, але ще не збережено. Перевірте зміни та натисніть «Зберегти».",
+            syntax: "Текст перевірено, але ще не збережено. Перевірте зміни та натисніть «Зберегти».",
+            shorten: "Текст скорочено і переписано, але ще не збережено. Перевірте зміни та натисніть «Зберегти».",
+        };
+        const setMessage = (targetId, text, type) => {
+            const message = document.querySelector(`[data-field-message="${targetId}"]`);
+            if (!message) return;
+            message.textContent = text;
+            message.className = `field-ai-message alert alert-${type} mt-2 mb-0`;
+        };
+
+        aiButtons.forEach((button) => {
+            button.addEventListener("click", async () => {
+                const field = document.getElementById(button.dataset.fieldTarget);
+                const fieldName = button.dataset.fieldName;
+                const action = button.dataset.fieldAction;
+                if (!field || !field.value.trim()) {
+                    setMessage(button.dataset.fieldTarget, "Поле порожнє.", "warning");
+                    return;
+                }
+
+                window.rememberNewsFieldPreviousValue(button.dataset.fieldTarget, field.value);
+                const relatedButtons = document.querySelectorAll(
+                    `.field-ai-action-button[data-field-target="${button.dataset.fieldTarget}"]`
+                );
+                relatedButtons.forEach((item) => item.disabled = true);
+                button.textContent = progressLabels[action] || "Обробляємо…";
+                setMessage(button.dataset.fieldTarget, "Передаємо текст поля ШІ.", "info");
+
+                try {
+                    const response = await fetch("{% url journal_routes.field_text_action %}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken.value,
+                        },
+                        body: JSON.stringify({
+                            field: fieldName,
+                            action,
+                            text: field.value,
+                        }),
+                    });
+                    const result = await window.readNewsJsonResponse(response);
+                    if (!response.ok) throw new Error(result.error || "Сервіс ШІ недоступний.");
+
+                    field.value = result.text || "";
+                    if (window.resizeNewsTextareas) window.resizeNewsTextareas();
+                    setMessage(button.dataset.fieldTarget, successMessages[action] || "Текст оброблено.", "success");
+                } catch (error) {
+                    setMessage(button.dataset.fieldTarget, error.message, "danger");
+                } finally {
+                    relatedButtons.forEach((item) => item.disabled = false);
+                    button.textContent = actionLabels[action] || "ШІ";
+                }
+            });
+        });
+    })();
+</script>
+{% if card_edit_token %}
+<script>
+    (() => {
+        const token = "{{ card_edit_token|escapejs }}";
+        const leaseUrl = "{% url journal_routes.article_edit_lease article.pk %}";
+        const form = document.querySelector('input[name="editing_token"]').form;
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+        const fields = document.getElementById("news-card-edit-fields");
+        const warning = document.getElementById("news-card-lock-message");
+        let submitting = false;
+        let lost = false;
+        let pending = false;
+        let lastConfirmed = Date.now();
+
+        const disableEditing = (message) => {
+            lost = true;
+            fields.disabled = true;
+            document.querySelectorAll('form button, form input, form textarea, form select').forEach((control) => {
+                control.disabled = true;
+            });
+            warning.textContent = message;
+            warning.classList.remove("d-none");
+        };
+        const leaseData = (action) => {
+            const data = new FormData();
+            data.append("csrfmiddlewaretoken", csrfToken);
+            data.append("editing_token", token);
+            data.append("action", action);
+            return data;
+        };
+        const renew = async () => {
+            if (lost || pending || submitting) return;
+            pending = true;
+            try {
+                const response = await fetch(leaseUrl, {method: "POST", body: leaseData("renew")});
+                const result = await response.json();
+                if (!response.ok || !result.ok) {
+                    disableEditing(result.error || "Право редагування втрачено. Відкрийте картку повторно.");
+                } else {
+                    lastConfirmed = Date.now();
+                }
+            } catch (error) {
+                if (Date.now() - lastConfirmed > 120000) {
+                    disableEditing("Зв'язок із сервером втрачено. Відкрийте картку повторно.");
+                }
+            } finally {
+                pending = false;
+            }
+        };
+        setInterval(renew, 30000);
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) window.location.reload();
+        });
+        form.addEventListener("submit", (event) => {
+            if (lost) event.preventDefault();
+            else submitting = true;
+        });
+        window.addEventListener("pagehide", () => {
+            if (!submitting && !lost) navigator.sendBeacon(leaseUrl, leaseData("release"));
+        });
+    })();
+</script>
+{% elif card_lock_message %}
+<script>
+    document.querySelectorAll('form button, form input, form textarea, form select').forEach((control) => {
+        control.disabled = true;
+    });
+</script>
+{% endif %}
+{% endblock content %}

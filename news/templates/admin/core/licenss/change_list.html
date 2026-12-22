@@ -1,0 +1,24 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+<div class="module" style="padding: 12px 16px; margin-bottom: 12px;">
+    <form method="get" style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap;">
+        {% for key, value in cl.params.items %}
+            {% if key != 'data_po_from' and key != 'data_po_to' and key != 'p' %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+        {% endfor %}
+        <div>
+            <label for="id_data_po_from" style="display:block; font-weight:600; margin-bottom:4px;">Ліцензія діє по з</label>
+            <input type="date" id="id_data_po_from" name="data_po_from" value="{{ data_po_from }}">
+        </div>
+        <div>
+            <label for="id_data_po_to" style="display:block; font-weight:600; margin-bottom:4px;">Ліцензія діє по по</label>
+            <input type="date" id="id_data_po_to" name="data_po_to" value="{{ data_po_to }}">
+        </div>
+        <button type="submit" class="button">Відібрати</button>
+        <a class="button" href="?">Скинути</a>
+    </form>
+</div>
+{{ block.super }}
+{% endblock %}

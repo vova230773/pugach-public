@@ -1,0 +1,42 @@
+{% extends "base2.html" %}
+{% load static %}
+{% block title %}Pugach-Налаштування ШІ{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/ai-settings.css' %}?v=1">{% endblock %}
+{% block content %}
+<main class="container-xl py-4 ai-settings-page">
+    <h1 class="h3">Налаштування штучного інтелекту</h1>
+    <p class="text-secondary">Зміни застосовуються до наступного запиту ШІ. Кожна операція зберігається окремо.</p>
+    <label class="form-label" for="ai-prompt-search">Пошук операції або тексту промпту</label>
+    <input id="ai-prompt-search" class="form-control mb-3" type="search" placeholder="Введіть назву або фрагмент тексту">
+    <p class="small text-secondary">Змінні мають вигляд <code>${text}</code>. У JSON-шаблоні вставляйте їх без додаткових лапок: сервіс сам екранує значення. Звичайні фігурні дужки в JSON-прикладах залишайте без змін.</p>
+    <p id="ai-empty-search" hidden>Нічого не знайдено.</p>
+    {% for operation in operations %}
+    {% with prompt=operation.prompt form=operation.form %}
+    <details class="ai-operation mb-3" data-operation="{{ prompt.operation_key }}">
+        <summary><span class="ai-operation-number">{{ forloop.counter|stringformat:"02d" }}</span><span><strong>{{ prompt.name }}</strong><span class="ai-operation-description">{{ prompt.description }}</span></span><span class="ai-model-label">{{ prompt.model_name }}</span></summary>
+        <form class="ai-prompt-form p-3" action="{% url 'ai_settings:save' prompt.operation_key %}" method="post" data-reset-url="{% url 'ai_settings:reset' prompt.operation_key %}" data-history-url="{% url 'ai_settings:history' prompt.operation_key %}">
+            {% csrf_token %}{{ form.version }}
+            <div class="ai-model-field mb-3">{{ form.model_name.label_tag }}{{ form.model_name }}</div>
+            <div class="mb-3">{{ form.system_prompt.label_tag }}{{ form.system_prompt }}</div>
+            <div class="mb-3">{{ form.user_template.label_tag }}{{ form.user_template }}</div>
+            <div class="ai-variables mb-3"><strong>Доступні змінні</strong><ul class="mb-0">{% for variable in prompt.variables %}<li><code>$&#123;{{ variable.name }}&#125;</code> — {{ variable.description }}{% if variable.required %} <span class="text-secondary">(обов’язкова)</span>{% endif %}</li>{% endfor %}</ul></div>
+            <p class="small text-secondary ai-updated">Остання зміна: {{ prompt.updated_at|date:"d.m.Y H:i:s" }} · {% if prompt.updated_by %}{{ prompt.updated_by }}{% else %}Початкове налаштування{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <button type="button" class="btn btn-outline-secondary" data-action="cancel">Скасувати зміни</button>
+                <button type="button" class="btn btn-outline-warning" data-action="reset">Відновити початковий промпт</button>
+                <button type="button" class="btn btn-outline-primary" data-action="history">Історія змін</button>
+            </div>
+            <div class="ai-save-status mt-2" role="status" aria-live="polite"></div>
+        </form>
+    </details>
+    {% endwith %}
+    {% empty %}<div class="alert alert-warning">Промпти ще не ініціалізовано.</div>{% endfor %}
+</main>
+<dialog id="ai-history-dialog" aria-labelledby="ai-history-title">
+    <div class="d-flex justify-content-between gap-3 mb-3"><h2 class="h5" id="ai-history-title">Історія змін</h2><button type="button" class="btn btn-sm btn-outline-secondary" id="ai-history-close">Закрити</button></div>
+    <div id="ai-history-content"></div>
+    <button type="button" class="btn btn-outline-primary mt-3" id="ai-history-more" hidden>Попередні зміни</button>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/ai-settings.js' %}?v=1" defer></script>{% endblock %}

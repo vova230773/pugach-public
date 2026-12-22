@@ -1,0 +1,156 @@
+{% extends "base2.html" %}
+
+{% block title %}Pugach-TG{% endblock title %}
+{% block css %}
+<style>
+    .tg-layout {display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}
+    .tg-panel {background:#fff;border:1px solid #d8d4c4;border-radius:10px;padding:16px;min-width:0}
+    .tg-channel {border-bottom:1px solid #e5e2d5;padding:12px 0}
+    .tg-channel-link {display:flex;justify-content:space-between;gap:8px;text-decoration:none;padding:6px;border-radius:6px;overflow-wrap:anywhere}
+    .tg-channel-link.active,.tg-channel-link:hover {background:#e8e9d9}
+    .tg-channel.inactive {opacity:.65}
+    .tg-item {border-bottom:1px solid #d8d4c4;padding:12px 0}
+    .tg-item.selected {background:#fff9df}
+    .tg-item-head {display:flex;align-items:flex-start;gap:12px}
+    .tg-item-body {padding-left:32px;overflow-wrap:anywhere}
+    .tg-photo {display:block;max-width:100%;max-height:160px;object-fit:contain;margin:6px 0;border-radius:6px}
+    .tg-text {white-space:pre-line;margin:6px 0;line-height:1.25;font-size:.95rem}
+    @media(max-width:850px) {.tg-layout {grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div><h1 class="h3 mb-1">Telegram-новини</h1><p class="text-secondary mb-0">Дописи та фото з підключених каналів</p></div>
+        <div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-primary" href="{% url 'news:rss_journal' %}">RSS-новини</a><a class="btn btn-outline-secondary" href="{% url 'news:journal' %}">← До журналу</a></div>
+    </div>
+    {% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">{{ message }}</div>{% endfor %}
+    <div class="tg-layout">
+        <aside class="tg-panel">
+            <h2 class="h5">Канали</h2>
+            <button type="button" class="btn btn-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#tg-add-modal">+ Додати канал</button>
+            <a class="tg-channel-link {% if not selected_channel %}active{% endif %}" href="{% url 'news:telegram_journal' %}?{{ channel_query }}">Усі канали</a>
+            {% for channel in channels %}
+            <div class="tg-channel {% if not channel.is_active %}inactive{% endif %}">
+                <a class="tg-channel-link {% if selected_channel == channel.pk|stringformat:'s' %}active{% endif %}" href="?channel={{ channel.pk }}{% if channel_query %}&{{ channel_query }}{% endif %}"><span>{{ channel.name }}</span><span class="badge bg-light text-dark">{{ channel.item_count }}</span></a>
+                <a class="small" href="{{ channel.channel_url }}" target="_blank" rel="noopener">Відкрити канал ↗</a>
+                <div class="small text-secondary mt-1">{% if channel.last_fetch_at %}Читання: {{ channel.last_fetch_at|date:"d.m H:i" }} · Нових: {{ channel.last_scan_new_count }}{% else %}Ще не прочитано{% endif %}</div>
+                {% if channel.last_fetch_error %}<div class="small text-danger mt-1">{{ channel.last_fetch_error }}</div>{% endif %}
+                <div class="d-flex gap-1 mt-2">
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#tg-edit-{{ channel.pk }}">✎</button>
+                    <form method="post" action="{% url 'news:telegram_channel_toggle' channel.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% if channel.is_active %}Вимкнути{% else %}Увімкнути{% endif %}</button></form>
+                    <form method="post" action="{% url 'news:telegram_channel_delete' channel.pk %}" class="tg-delete-form">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Видалити канал">🗑</button></form>
+                </div>
+            </div>
+            {% empty %}<p class="small text-secondary">Канали ще не додані.</p>{% endfor %}
+        </aside>
+        <main class="tg-panel">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h2 class="h5 mb-0">Новини <span class="badge bg-light text-dark">{{ found_count }}</span></h2><button type="button" class="btn btn-primary btn-sm" id="tg-refresh">Оновити канали</button></div>
+            <div id="tg-status" class="small text-secondary mb-2" role="status">{{ scan_status.message }}</div>
+            <progress id="tg-progress" class="w-100 mb-3" max="{{ scan_status.total|default:1 }}" value="{{ scan_status.current }}" {% if scan_status.state != 'running' %}hidden{% endif %}></progress>
+            <form method="get" class="d-flex gap-2 flex-wrap mb-3">
+                {% if selected_channel %}<input type="hidden" name="channel" value="{{ selected_channel }}">{% endif %}
+                <div><label class="form-label small" for="tg-period">Період</label><select name="period" id="tg-period" class="form-select form-select-sm">{% for value,label in period_choices %}<option value="{{ value }}" {% if period == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="flex-grow-1"><label class="form-label small" for="tg-keywords">Пошук / ключові слова через кому</label><input class="form-control form-control-sm" type="search" id="tg-keywords" name="keywords" value="{{ keywords }}"></div>
+                <button class="btn btn-sm btn-outline-primary align-self-end" type="submit">Знайти</button>
+            </form>
+            <form method="post" action="{% url 'news:telegram_transfer_selected' %}" id="tg-transfer-form">
+                {% csrf_token %}
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-2"><label class="small"><input type="checkbox" id="tg-select-all"> Вибрати всі на сторінці</label><button class="btn btn-sm btn-success" type="submit">Перенести вибрані до журналу</button><button class="btn btn-sm btn-outline-primary" type="submit" formaction="{% url 'news:telegram_transfer_to_presentations' %}">До журналу презентацій</button><a href="{% url 'news:presentation_journal' %}" class="btn btn-sm btn-outline-primary">Журнал презентацій →</a></div>
+                {% for item in page_obj %}
+                <article class="tg-item {% if item.is_selected %}selected{% endif %}">
+                    <div class="tg-item-head"><input type="checkbox" class="form-check-input tg-select" name="item_ids" value="{{ item.pk }}" data-url="{% url 'news:telegram_item_select' item.pk %}" {% if item.is_selected %}checked{% endif %} aria-label="Вибрати новину"><h3 class="h6 mb-0"><a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.title }}</a></h3></div>
+                    <div class="tg-item-body"><div class="small text-secondary mt-1">{{ item.published_at|date:"d.m.Y H:i" }} · {{ item.channel.name }}</div>
+                        {% if item.photo %}<a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" class="tg-photo" alt="Фото допису" loading="lazy"></a>{% endif %}
+                        {% if item.text %}<div class="tg-text">{{ item.display_text }}</div>{% endif %}
+                        <a href="{{ item.link }}" target="_blank" rel="noopener" class="small">Відкрити допис у Telegram ↗</a>
+                    </div>
+                </article>
+                {% empty %}<div class="text-secondary py-4">Новин немає. Додайте канал і натисніть «Оновити канали», або змініть фільтри.</div>{% endfor %}
+            </form>
+            {% if page_obj.paginator.num_pages > 1 %}<nav class="d-flex justify-content-center gap-3 mt-3" aria-label="Сторінки новин">{% if page_obj.has_previous %}<a href="?{{ page_query }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}<span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?{{ page_query }}&page={{ page_obj.next_page_number }}">Далі →</a>{% endif %}</nav>{% endif %}
+        </main>
+    </div>
+</div>
+<div class="modal fade" id="tg-add-modal" tabindex="-1" aria-labelledby="tg-add-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'news:telegram_channel_create' %}">{% csrf_token %}<div class="modal-header"><h2 class="modal-title h5" id="tg-add-title">Додати Telegram-канал</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрити"></button></div><div class="modal-body"><label class="form-label" for="tg-name">Назва</label><input class="form-control mb-3" name="name" id="tg-name" maxlength="255"><label class="form-label" for="tg-url">Адреса каналу</label><input class="form-control" name="channel_url" id="tg-url" required placeholder="https://t.me/realukrainereal"><p class="small text-secondary mt-2">Для приватного каналу акаунт має бути учасником; адреса: https://t.me/c/ID.</p></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button><button class="btn btn-primary" type="submit">Додати</button></div></form></div></div>
+{% for channel in channels %}
+<div class="modal fade" id="tg-edit-{{ channel.pk }}" tabindex="-1" aria-labelledby="tg-edit-title-{{ channel.pk }}" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'news:telegram_channel_update' channel.pk %}">{% csrf_token %}<div class="modal-header"><h2 class="modal-title h5" id="tg-edit-title-{{ channel.pk }}">Редагувати канал</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button></div><div class="modal-body"><label class="form-label" for="tg-name-{{ channel.pk }}">Назва</label><input class="form-control mb-3" id="tg-name-{{ channel.pk }}" name="name" value="{{ channel.name }}" maxlength="255" required><label class="form-label" for="tg-url-{{ channel.pk }}">Адреса каналу</label><input class="form-control" id="tg-url-{{ channel.pk }}" name="channel_url" value="{{ channel.channel_url }}" readonly></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button><button class="btn btn-primary" type="submit">Зберегти</button></div></form></div></div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+{{ scan_status|json_script:"tg-initial-status" }}
+<script>
+(() => {
+    const csrf = document.querySelector('#tg-transfer-form [name=csrfmiddlewaretoken]').value;
+    const statusBox = document.getElementById('tg-status');
+    const progress = document.getElementById('tg-progress');
+    const refresh = document.getElementById('tg-refresh');
+    const initial = JSON.parse(document.getElementById('tg-initial-status').textContent);
+    let active = initial.state === 'running';
+    let startPending = false;
+    let pendingSince = 0;
+    let knownStart = initial.started_at;
+    const pendingSelections = new Set();
+    let selectionFailed = false;
+    async function post(url, body) {
+        const response = await fetch(url, {method:'POST',headers:{'X-CSRFToken':csrf},body});
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Не вдалося виконати запит. Перевірте доступ і з’єднання.');
+        return data;
+    }
+    document.querySelectorAll('.tg-delete-form').forEach(form => form.addEventListener('submit', event => {
+        if (!confirm('Видалити канал і його дописи зі стрічки? Перенесені новини залишаться в журналі.')) event.preventDefault();
+    }));
+    async function selectItem(input) {
+        const value = input.checked;
+        input.disabled = true;
+        const body = new FormData(); body.append('is_selected',value ? '1':'0');
+        try {await post(input.dataset.url,body);input.closest('article').classList.toggle('selected',value);}
+        catch (error) {input.checked = !value;selectionFailed = true;statusBox.textContent = error.message;}
+        finally {input.disabled = false;}
+    }
+    function queueSelection(input) {
+        const promise = selectItem(input);pendingSelections.add(promise);
+        promise.finally(() => pendingSelections.delete(promise));
+    }
+    document.querySelectorAll('.tg-select').forEach(input => input.addEventListener('change',() => queueSelection(input)));
+    document.getElementById('tg-select-all').addEventListener('change',event => {
+        document.querySelectorAll('.tg-select:not(:disabled)').forEach(input => {if(input.checked !== event.target.checked){input.checked = event.target.checked;queueSelection(input);}});
+    });
+    const transfer = document.getElementById('tg-transfer-form');
+    transfer.addEventListener('submit',async event => {
+        event.preventDefault();
+        const target = event.submitter?.getAttribute('formaction') || transfer.getAttribute('action');
+        await Promise.all([...pendingSelections]);
+        if (!transfer.querySelector('.tg-select:checked')) {statusBox.textContent = 'Виберіть новини для перенесення.';return;}
+        transfer.action = target; transfer.submit();
+    });
+    refresh.addEventListener('click',async () => {
+        refresh.disabled = true;startPending = true;pendingSince = Date.now();
+        statusBox.textContent = 'Читання запускається…';
+        try {await post('{% url "news:telegram_refresh_start" %}');}
+        catch(error){startPending=false;refresh.disabled=false;statusBox.textContent=error.message;}
+    });
+    async function poll() {
+        try {
+            const response = await fetch('{% url "news:telegram_refresh_status" %}');
+            if (!response.ok) throw new Error('Не вдалося отримати статус читання.');
+            const {status} = await response.json();
+            if (startPending && status.started_at !== knownStart) {startPending=false;active=true;}
+            if (startPending && Date.now()-pendingSince>15000) {startPending=false;refresh.disabled=false;statusBox.textContent='Сесія зайнята або читання не запустилося. Спробуйте ще раз.';window.setTimeout(poll,3000);return;}
+            if (!startPending) statusBox.textContent=status.message;
+            progress.max=Math.max(1,status.total);progress.value=status.current;progress.hidden=status.state!=='running';
+            refresh.disabled=startPending || status.state==='running';
+            if (active && status.state!=='running') {
+                active=false;
+                if (!pendingSelections.size && !selectionFailed) window.location.reload();
+            }
+            if(status.state==='running')active=true;
+            knownStart=status.started_at;
+        } catch(error){statusBox.textContent=error.message;}
+        window.setTimeout(poll,3000);
+    }
+    poll();
+})();
+</script>
+{% endblock %}

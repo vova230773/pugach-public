@@ -1,0 +1,39 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block title %}Pugach{% endblock title %}
+
+{% block content %}
+<main class="cabinet-page">
+    <div class="cabinet-shell">
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'success' }} mb-2" role="alert">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="pugach-hero">
+            <div class="pugach-emblem">
+                <img src="{% static 'branding/pugach/logo.png' %}" alt="Логотип із пугачем" width="1262" height="1246" fetchpriority="high">
+            </div>
+            <div class="pugach-hero-content">
+                <div class="cabinet-eyebrow">Особистий кабінет</div>
+                <h1 class="cabinet-title">Стартова сторінка</h1>
+                <p class="cabinet-subtitle">Новини, джерела та інструменти — в одному місці.</p>
+                <div class="cabinet-divider" aria-hidden="true"></div>
+                <div class="widget-grid">
+                    <a class="widget-card" href="/news-journal/">
+                        <div class="widget-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                        </div>
+                        <h3>++</h3>
+                        <p>Журнал новин і пов'язані інструменти.</p>
+                        <div class="widget-go">Перейти <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock content %}

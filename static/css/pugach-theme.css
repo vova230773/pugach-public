@@ -1,0 +1,88 @@
+/* Pugach: khaki, warm ivory, charcoal and antique gold. */
+body.pugach-theme {
+    --pugach-khaki: #81856c; --pugach-deep: #6a6e5b; --pugach-ink: #292820;
+    --pugach-paper: #f3efe5; --pugach-surface: #fffdf7; --pugach-gold: #c6a15b;
+    --bs-body-color: #292820; --bs-body-bg: #f3efe5; --bs-primary-rgb: 129,133,108;
+    --bs-success-rgb: 106,110,91; --bs-info-rgb: 129,133,108; --bs-secondary-rgb: 102,101,83;
+    --bs-link-color: #535a35; --bs-link-hover-color: #353b22;
+    --bs-link-color-rgb: 83,90,53; --bs-link-hover-color-rgb: 53,59,34; --bs-border-color: #d8d4c4;
+    display: block; min-height: 100vh; height: auto; margin: 0;
+    background: #f3efe5; color: #292820; font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    accent-color: #81856c;
+}
+.pugach-theme > header .navbar,.pugach-theme > header.navbar {
+    background: #505244 !important; border-bottom: 3px solid #c6a15b; padding-block: 12px;
+    --bs-navbar-color: #f3efe5; --bs-navbar-hover-color: #e7c98e; --bs-navbar-active-color: #e7c98e;
+    --bs-navbar-toggler-border-color: #9b9e83;
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23f3efe5' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+.pugach-theme header .nav-link,.pugach-theme header .navbar-brand {color: #f3efe5;}
+.pugach-theme header .nav-link:hover,.pugach-theme header .nav-link:focus {color: #e7c98e;}
+.pugach-theme .form-control,.pugach-theme .form-select {border-color: #cbc8b7; color: #292820; background-color: #fffdf7;}
+.pugach-theme .form-control:focus,.pugach-theme .form-select:focus {border-color: #81856c; box-shadow: 0 0 0 .2rem #81856c2e;}
+.pugach-theme .form-check-input:checked {background-color: #81856c; border-color: #81856c;}
+.pugach-theme .form-check-input:focus {border-color: #81856c; box-shadow: 0 0 0 .2rem #81856c2e;}
+.pugach-theme :focus-visible:not(.btn) {outline: 2px solid #81856c; outline-offset: 3px;}
+.pugach-theme .card,.pugach-theme .modal-content,.pugach-theme .rss-source-panel,.pugach-theme .rss-news-panel,.pugach-theme .tg-panel {background: #fffdf7; border-color: #d8d4c4;}
+.pugach-theme .bg-white {background-color: #fffdf7 !important;}
+.pugach-theme .bg-light {background-color: #ebe7da !important;}
+.pugach-theme .table {--bs-table-bg: #fffdf7; --bs-table-color: #292820; --bs-table-border-color: #d8d4c4; --bs-table-striped-bg: #f3f0e6; --bs-table-hover-bg: #e9e8d9; --bs-table-active-bg: #e3e3ce;}
+
+.pugach-theme .page-link {color: #535a35; background: #fffdf7; border-color: #d8d4c4;}
+.pugach-theme .active > .page-link {background: #81856c; border-color: #81856c; color: #fffdf7;}
+.pugach-theme .alert-info,.pugach-theme .alert-success {background: #e8e9d9; color: #3d432a; border-color: #c3c7a8;}
+.pugach-theme .progress-bar {background-color: #81856c;}
+.pugach-theme progress {accent-color: #81856c;}
+
+.pugach-theme .rss-resizer:hover,.pugach-theme .rss-resizer.dragging {background: #81856c;}
+.pugach-theme .tg-channel-link.active,.pugach-theme .tg-channel-link:hover {background: #e8e9d9; color: #6a6e5b;}
+.pugach-theme .tg-item.selected {background: #f3e8cd;}
+.pugach-theme .presentation-news-page {background: #f3efe5; border-top-color: #81856c;}
+.pugach-theme .presentation-news-banner {background: #e8e9d9; border-color: #c3c7a8;}
+.pugach-theme .presentation-news-banner > span,.pugach-theme .presentation-news-banner h1 {color: #6a6e5b;}
+.pugach-theme .cabinet-page {min-height: calc(100vh - 76px); padding: 64px 24px 80px; background: #f3efe5;}
+.pugach-theme .cabinet-shell {max-width: 1040px; margin: 0 auto;}
+.pugach-hero {display: grid; grid-template-columns: minmax(220px,340px) minmax(0,1fr); align-items: center; gap: 72px;}
+.pugach-emblem {position: relative; display: grid; place-items: center; padding: 24px;}
+.pugach-emblem::before {content: ""; position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; background: #e5e3d2; border: 1px solid #d4d3bd;}
+.pugach-emblem img {position: relative; width: 100%; max-width: 300px; height: auto;}
+.pugach-theme .cabinet-eyebrow {font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #81856c; margin: 0 0 16px;}
+.pugach-theme .cabinet-title {font-size: clamp(30px,3.6vw,46px); font-weight: 750; letter-spacing: -.035em; line-height: 1.12; color: #292820; margin: 0 0 18px;}
+.pugach-theme .cabinet-subtitle {font-size: 17px; line-height: 1.7; color: #666553; max-width: 440px; margin: 0 0 28px;}
+.pugach-theme .cabinet-divider {width: 64px; height: 3px; background: #c6a15b; margin: 0 0 28px;}
+.pugach-theme .widget-grid {display: grid; grid-template-columns: minmax(0,1fr); max-width: 440px; gap: 16px;}
+.pugach-theme .widget-card {display: grid; grid-template-columns: 44px minmax(0,1fr); align-items: center; gap: 8px 18px; padding: 24px; color: #292820; background: #fffdf7; border: 1px solid #d1cfbd; border-radius: 16px; text-decoration: none; box-shadow: 0 4px 16px #29282005; transition: border-color .18s,box-shadow .18s,transform .18s;}
+.pugach-theme .widget-card:hover {border-color: #81856c; box-shadow: 0 8px 24px #81856c18; transform: translateY(-2px);}
+.pugach-theme .widget-icon {grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #e8e9d9; color: #6a6e5b;}
+.pugach-theme .widget-icon svg {width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;}
+.pugach-theme .widget-card h3 {font-size: 22px; font-weight: 750; margin: 0; color: #6a6e5b;}
+.pugach-theme .widget-card p {font-size: 14px; line-height: 1.55; margin: 0; color: #666553;}
+.pugach-theme .widget-go {grid-column: 2; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #535a35;}
+.pugach-theme .widget-go svg {width: 16px; height: 16px;}
+@media (max-width: 700px) {
+    .pugach-theme .cabinet-page {padding: 28px 16px 48px;}
+    .pugach-hero {grid-template-columns: minmax(0,1fr); gap: 24px;}
+    .pugach-emblem {width: 200px; padding: 12px; margin-inline: auto;}
+    .pugach-hero-content {width: 100%; max-width: 440px; margin-inline: auto;}
+    .pugach-theme header .nav-link,.pugach-theme header .btn {margin-inline: 8px !important;}
+    .pugach-theme .rss-layout {grid-template-columns: minmax(0,1fr);}
+    .pugach-theme .rss-resizer {display: none;}
+    .pugach-theme .rss-source-panel {max-height: 280px;}
+}
+@media (prefers-reduced-motion: reduce) {.pugach-theme *,.pugach-theme *::before,.pugach-theme *::after {scroll-behavior: auto !important; transition: none !important;}}
+
+/* Home shortcut and contrast for the lighter khaki palette. */
+.pugach-theme .pugach-home-link {display:inline-flex;align-items:center;flex-shrink:0;padding:0;margin-right:18px;border-radius:50%;}
+.pugach-theme .pugach-home-link img {display:block;width:44px;height:44px;object-fit:contain;}
+.pugach-theme .pugach-home-link:hover {filter:brightness(1.1);}
+.pugach-theme .cabinet-eyebrow {color:#535a35;}
+.pugach-theme .active > .page-link {color:#292820;}
+@media(max-width:700px) {.pugach-theme .pugach-home-link {margin-right:8px;}}
+
+/* Buttons use the same Bootstrap 5.3.3 palette and states as liz. */
+.pugach-theme .btn-link {
+    --bs-btn-color: #0d6efd;
+    --bs-btn-hover-color: #0a58ca;
+    --bs-btn-active-color: #0a58ca;
+    --bs-btn-disabled-color: #6c757d;
+}

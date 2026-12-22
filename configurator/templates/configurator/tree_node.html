@@ -1,0 +1,22 @@
+<li class="config-tree-node" data-node-id="{{ node.id }}">
+    <div class="config-tree-row{% if node.id == active_node_id %} active{% endif %}" data-node-id="{{ node.id }}" data-kind="{{ node.kind }}">
+        {% if node.can_expand %}
+            <button type="button" class="config-tree-toggle" aria-label="Розгорнути">▶</button>
+        {% else %}
+            <span class="config-tree-spacer"></span>
+        {% endif %}
+        <span class="config-tree-icon" aria-hidden="true">
+            {% if node.kind == "branch" %}▣{% elif node.kind == "app" %}▤{% elif node.kind == "constant" %}◇{% elif node.kind == "directory" %}▥{% elif node.kind == "document" %}▧{% elif node.kind == "journal" %}▨{% elif node.kind == "enumeration" %}▦{% else %}□{% endif %}
+        </span>
+        <button type="button" class="config-tree-label" data-node-id="{{ node.id }}" title="{{ node.title }}">
+            {{ node.title }}
+        </button>
+    </div>
+    {% if node.can_expand %}
+        <ul class="config-tree-list" hidden>
+            {% for child in node.children %}
+                {% include "configurator/tree_node.html" with node=child active_node_id=active_node_id %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>

@@ -1,0 +1,87 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/pass2.css'%}">
+{% endblock css %}
+
+{% block content %}
+<section>
+    <div class="container">
+        <div class="row mt-1">
+            <div class="col-lg-2"></div>
+            <div class="col-lg-10">
+                <div class="row">
+                    <div class="container mt-5">
+                        <div class="row justify-content-center">
+                            <div class="col-md-9 bg-white p-4 mb-5 mx-2 rounded custom-shadow">
+                                <h2 class="text-center mb-4">Реєстрація</h2>
+                                <form action="{% url "user:registration" %}" method="post">
+                                    {% csrf_token %}
+                                    {{ form.non_field_errors }}
+                                    <div hidden aria-hidden="true"><label>Ваш сайт<input name="company_url" type="text" tabindex="-1" autocomplete="off"></label></div>
+                                    {% if turnstile_enabled %}
+                                    <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="registration"></div>
+                                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                                    {% endif %}
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_first_name" class="form-label">Ім'я*</label>
+                                            <input type="text" class="form-control" id="id_first_name" value="{% if form.first_name.value %}{{ form.first_name.value }}{% endif %}" name="first_name" required>
+                                            {% if form.first_name.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.first_name.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_last_name" class="form-label">Прізвище*</label>
+                                            <input type="text" class="form-control" id="id_last_name" value="{% if form.last_name.value %}{{ form.last_name.value }}{% endif %}" name="last_name" required>
+                                            {% if form.last_name.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.last_name.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_username" class="form-label">Ім'я користувача*</label>
+                                            <input type="text" class="form-control" id="id_username" value="{% if form.username.value %}{{ form.username.value }}{% endif %}" name="username" required>
+                                            {% if form.username.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.username.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_email" class="form-label">Email*</label>
+                                            <input type="email" class="form-control" id="id_email" value="{% if form.email.value %}{{ form.email.value }}{% endif %}" name="email" required>
+                                            {% if form.email.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.email.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_password1" class="form-label">Пароль*</label>
+                                            <div class="pass">
+                                                <span class="icon-pass" id="icon-pass1">&#128065;</span>
+                                                <input type="password" class="form-control" id="id_password1"  name="password1" required>
+                                            </div>
+                                            {% if form.password1.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.password1.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="id_password2" class="form-label">Підтвердження пароля*</label>
+                                            <div class="pass">
+                                                <span class="icon-pass" id="icon-pass2">&#128065;</span>
+                                                <input type="password" class="form-control" id="id_password2"  name="password2" required>
+                                            </div>
+                                            {% if form.password2.errors %}<div class="alert alert-danger alert-dismissible fade show">{{ form.password2.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-12 mb-3">
+                                            <div class="alert alert-light border mb-0">
+                                                <strong>Вимоги до пароля:</strong>
+                                                <ul class="mb-0 mt-2">
+                                                    <li>щонайменше 8 символів;</li>
+                                                    <li>не може повністю складатися лише з цифр;</li>
+                                                    <li>не може бути надто поширеним;</li>
+                                                    <li>не може бути надто схожим на ваші особисті дані.</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-dark btn-block">Зареєструватись</button>
+                                </form>
+                                {% include "google_auth_button.html" %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

@@ -1,0 +1,178 @@
+{% extends "base2.html" %}
+
+{% block title %}Вибір інформаційної бази{% endblock title %}
+
+{% block css %}
+<style>
+    .infobase-page {
+        min-height: calc(100vh - 76px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 46px 16px;
+        background: #e9edf3;
+        color: #111827;
+    }
+
+    .infobase-window {
+        width: min(760px, 100%);
+        border: 1px solid #7f8b99;
+        border-radius: 4px;
+        background: #f3f4f6;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, .18);
+    }
+
+    .infobase-titlebar {
+        padding: 8px 12px;
+        background: linear-gradient(#245aa8, #164283);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .infobase-body {
+        padding: 16px;
+    }
+
+    .infobase-label {
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .infobase-list {
+        height: 260px;
+        overflow-y: auto;
+        border: 1px solid #8d99a8;
+        background: #fff;
+    }
+
+    .infobase-row {
+        display: block;
+        margin: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .infobase-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .infobase-name {
+        display: block;
+        padding: 7px 10px;
+        border-bottom: 1px solid #eef1f4;
+        font-size: 14px;
+        line-height: 1.35;
+    }
+
+    .infobase-radio:checked + .infobase-name {
+        background: #1f6fd6;
+        color: #fff;
+    }
+
+    .infobase-empty {
+        padding: 18px;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .infobase-actions {
+        display: grid;
+        grid-template-columns: auto auto auto 1fr auto auto;
+        gap: 8px;
+        align-items: center;
+        margin-top: 14px;
+    }
+
+    .infobase-button {
+        min-width: 92px;
+        padding: 7px 14px;
+        border: 1px solid #7f8b99;
+        border-radius: 3px;
+        background: linear-gradient(#ffffff, #dfe4ea);
+        color: #111827;
+        font-size: 14px;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .infobase-button:hover {
+        border-color: #245aa8;
+        color: #111827;
+    }
+
+    .infobase-button.primary {
+        min-width: 132px;
+        border-color: #164283;
+        background: linear-gradient(#2f72ca, #1f559d);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .infobase-message {
+        margin-bottom: 12px;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 3px;
+        background: #fff;
+        font-size: 14px;
+    }
+
+    @media (max-width: 560px) {
+        .infobase-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .infobase-button,
+        .infobase-button.primary {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+<main class="infobase-page">
+    <form method="post" class="infobase-window">
+        {% csrf_token %}
+        <div class="infobase-titlebar">Вибір інформаційної бази</div>
+        <div class="infobase-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="infobase-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="infobase-label">Інформаційні бази:</div>
+            <div class="infobase-list" role="radiogroup" aria-label="Інформаційні бази">
+                {% for base in bases %}
+                    <label class="infobase-row">
+                        <input
+                            class="infobase-radio"
+                            type="radio"
+                            name="selected_base"
+                            value="{{ base.pk }}"
+                            {% if selected_base and selected_base.pk == base.pk %}checked{% endif %}
+                        >
+                        <span class="infobase-name">{{ base.display_name }}</span>
+                    </label>
+                {% empty %}
+                    <div class="infobase-empty">Список інформаційних баз порожній.</div>
+                {% endfor %}
+            </div>
+
+            <div class="infobase-actions">
+                <a class="infobase-button" href="{% url 'enterprise:infobase_add' %}">Додати</a>
+                <button class="infobase-button" type="submit" name="action" value="change">Змінити</button>
+                <button class="infobase-button" type="submit" name="action" value="delete">Видалити</button>
+                <span aria-hidden="true"></span>
+                <button class="infobase-button primary" type="submit" name="action" value="enterprise">Підприємство</button>
+                <button class="infobase-button primary" type="submit" name="action" value="configurator">Конфігуратор</button>
+            </div>
+        </div>
+    </form>
+</main>
+{% endblock content %}
